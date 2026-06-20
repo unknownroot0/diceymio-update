@@ -12,7 +12,8 @@ export const adminProductAPI = {
     description?: string;
     price: number;
     stock: number;
-    image?: string;
+    thumbnail?: string;
+    images?: string[];
     category?: string;
     players?: string;
     playTime?: string;
@@ -32,7 +33,8 @@ export const adminProductAPI = {
       description?: string;
       price?: number;
       stock?: number;
-      image?: string;
+      thumbnail?: string;
+      images?: string[];
       category?: string;
       players?: string;
       playTime?: string;

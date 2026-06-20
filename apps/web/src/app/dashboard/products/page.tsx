@@ -199,10 +199,10 @@ export default function ProductsPage() {
                   <TableRow key={product.id} className="border-default">
                     <TableCell>
                       <div className="flex items-center gap-3">
-                        {product.image ? (
+                        {(product.thumbnail || (product.images && product.images.length > 0)) ? (
                           <div className="h-10 w-10 shrink-0 overflow-hidden rounded-md border border-default">
                             <img
-                              src={getProductImageUrl(product.image)!}
+                              src={getProductImageUrl(product.thumbnail || product.images[0]) || "/images/product-img.png"}
                               alt={product.name}
                               className="h-full w-full object-cover"
                             />

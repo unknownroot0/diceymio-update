@@ -21,7 +21,8 @@ export const createProduct = async (input: CreateProductInput) => {
         description: input.description,
         price: input.price,
         stock: input.stock,
-        image: input.image,
+        thumbnail: input.thumbnail,
+        images: input.images,
         // new optional fields
         ...(input.category ? { category: input.category } : {}),
         ...(input.players ? { players: input.players } : {}),
@@ -33,18 +34,42 @@ export const createProduct = async (input: CreateProductInput) => {
       },
     });
   } catch (err) {
-    // If creation fails (likely due to Prisma client/schema mismatch),
-    // try a safe minimal create so admin can continue working.
+    // Log original error to help debugging schema/client mismatch
+    console.error("createProduct failed, attempting minimal create:", err);
+
     try {
-      return await prisma.product.create({
+      // Minimal fallback without legacy `image` field
+      const minimal = await prisma.product.create({
         data: {
           name: input.name,
           description: input.description,
           price: input.price,
           stock: input.stock,
-          image: input.image,
         },
       });
+
+      // Try to patch the new fields in a follow-up update (best-effort).
+      try {
+        const updated = await prisma.product.update({
+          where: { id: minimal.id },
+          data: {
+            ...(input.thumbnail ? { thumbnail: input.thumbnail } : {}),
+            ...(input.images ? { images: input.images } : {}),
+            ...(input.category ? { category: input.category } : {}),
+            ...(input.players ? { players: input.players } : {}),
+            ...(input.playTime ? { playTime: input.playTime } : {}),
+            ...(input.sku ? { sku: input.sku } : {}),
+            ...(input.cardMaterial ? { cardMaterial: input.cardMaterial } : {}),
+            ...(input.shippingInfo ? { shippingInfo: input.shippingInfo } : {}),
+            ...(input.howToPlayUrl ? { howToPlayUrl: input.howToPlayUrl } : {}),
+          },
+        });
+
+        return updated;
+      } catch (updateErr) {
+        console.error("Follow-up update failed (fields not set):", updateErr);
+        return minimal;
+      }
     } catch (err2) {
       // rethrow original error for upstream handling
       throw err;
@@ -63,7 +88,9 @@ export const updateProduct = async (id: string, input: UpdateProductInput) => {
 
   return prisma.product.update({
     where: { id },
-    data: input,
+    data: {
+      ...input,
+    },
   });
 };
 

@@ -277,11 +277,16 @@ export default function CheckoutPage() {
                     <div key={item.id} className="flex justify-between items-start">
                       <div className="flex gap-4">
                         <div className="w-16 h-16 rounded-xl bg-[#202722] border border-[#38433C] overflow-hidden shrink-0 relative">
-                          <img
-                            src={getProductImageUrl(item.product.image) || "/images/product-img.png"}
-                            alt={item.product.name}
-                            className="w-full h-full object-cover"
-                          />
+                          {(() => {
+                            const imgPath = item.product.thumbnail || (item.product.images && item.product.images.length > 0 ? item.product.images[0] : undefined);
+                            return (
+                              <img
+                                src={getProductImageUrl(imgPath) || "/images/product-img.png"}
+                                alt={item.product.name}
+                                className="w-full h-full object-cover"
+                              />
+                            );
+                          })()}
                         </div>
                         <div className="space-y-1 pt-1">
                           <h3 className="font-bold text-gray-200 line-clamp-1">{item.product.name}</h3>

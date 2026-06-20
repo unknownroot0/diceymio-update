@@ -155,11 +155,16 @@ export default function CartSheet() {
                 <div key={item.id} className="flex gap-4 group">
                   {/* Product Image */}
                   <div className="relative size-20 shrink-0 bg-[#1A2E23] rounded-[10px] overflow-hidden border border-[#FFFFFF42]">
-                    <img
-                      src={getProductImageUrl(item.product.image)!}
-                      alt={item.product.name}
-                      className="object-cover w-full h-full"
-                    />
+                    {(() => {
+                      const imgPath = item.product.thumbnail || (item.product.images && item.product.images.length > 0 ? item.product.images[0] : undefined);
+                      return (
+                        <img
+                          src={getProductImageUrl(imgPath) || "/images/product-img.png"}
+                          alt={item.product.name}
+                          className="object-cover w-full h-full"
+                        />
+                      );
+                    })()}
                   </div>
 
                   {/* Product Info */}

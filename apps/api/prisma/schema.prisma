@@ -63,7 +63,8 @@ model Product {
   name        String
   description String?
   price       Decimal  @db.Decimal(10, 2)
-  image       String?  // S3 URL or local path
+  thumbnail   String?  // Primary thumbnail shown in product cards
+  images      String[] // Gallery images
   stock       Int      @default(0)
   category    String?
   players     String?

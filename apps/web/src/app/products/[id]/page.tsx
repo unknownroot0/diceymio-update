@@ -2,7 +2,7 @@
 
 import useSWR from "swr";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { productAPI } from "@/lib/services";
 import { Product } from "@/types";
 import { getProductImageUrl } from "@/lib/utils";
@@ -43,25 +43,58 @@ function shortDescription(desc?: string) {
 export default function ProductDetailPage({ params }: { params: { id: string } }) {
   const { id } = params;
   const { data: product, error, isLoading } = useSWR<Product>(["product", id], () => productAPI.getOne(id));
-
   useEffect(() => {
-    // noop
+    // noop - keep effect stable across renders
   }, [id]);
+
+  // Hooks must be called unconditionally and in the same order on every render.
+  // Place them before any early returns so React hook rules aren't violated.
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [showModal, setShowModal] = useState(false);
+  const embedUrl = useMemo(() => toEmbedUrl(product?.howToPlayUrl), [product?.howToPlayUrl]);
+  const desc = useMemo(() => shortDescription(product?.description), [product?.description]);
 
   if (isLoading) return <LoadingSpinner />;
   if (!product) return <div className="p-8">Product not found.</div>;
 
-  const imageUrl = product.image ? getProductImageUrl(product.image) : "/images/goyendagiri.png";
-  const embedUrl = useMemo(() => toEmbedUrl(product?.howToPlayUrl), [product?.howToPlayUrl]);
-  const desc = useMemo(() => shortDescription(product?.description), [product?.description]);
+  const imageUrl = product.thumbnail ? getProductImageUrl(product.thumbnail) : "/images/goyendagiri.png";
+  const gallery = (product.images && product.images.length > 0) ? product.images : (product.thumbnail ? [product.thumbnail] : []);
+  const mainImage = gallery.length > 0 ? getProductImageUrl(gallery[selectedIndex]) : imageUrl;
 
   return (
     <div className="relative py-16 px-6">
+      {showModal && (
+        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center">
+          <div className="relative max-w-4xl w-full mx-4">
+            <button className="absolute top-2 right-2 z-60 p-2 bg-white rounded-full" onClick={() => setShowModal(false)}>Close</button>
+            <img src={mainImage} alt="Zoom" className="w-full h-[80vh] object-contain rounded" />
+          </div>
+        </div>
+      )}
       <div className="relative mx-auto max-w-7xl">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
           <div>
             <div className="bg-card p-6 rounded-lg shadow-lg">
-              <img src={imageUrl} alt={product.name} className="w-full h-120 object-contain rounded" />
+              <img src={mainImage} alt={product.name} className="w-full h-120 object-contain rounded cursor-zoom-in" onClick={() => setShowModal(true)} />
+            </div>
+
+            <div className="mt-4 flex gap-3">
+              {gallery.length === 0 ? (
+                <div className="w-20 h-20 bg-card p-1 rounded-md border">
+                  <img src={imageUrl} alt={`${product.name}-thumb`} className="w-full h-full object-contain" />
+                </div>
+              ) : (
+                gallery.slice(0, 8).map((img, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setSelectedIndex(i)}
+                    className={`w-20 h-20 bg-card p-1 rounded-md border ${i === selectedIndex ? "ring-2 ring-primary" : ""}`}
+                  >
+                    <img src={getProductImageUrl(img)} alt={`${product.name}-${i}`} className="w-full h-full object-contain" />
+                  </button>
+                ))
+              )}
             </div>
           </div>
 

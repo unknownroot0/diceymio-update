@@ -28,7 +28,8 @@ const productSchema = z.object({
   description: z.string().optional(),
   price: z.string().min(1, "Price is required").refine(val => !isNaN(parseFloat(val)) && parseFloat(val) > 0, "Price must be a positive number"),
   stock: z.string().min(1, "Stock is required").refine(val => !isNaN(parseInt(val)) && parseInt(val) >= 0, "Stock must be 0 or greater"),
-  image: z.string().optional().or(z.literal("")),
+  thumbnail: z.string().optional().or(z.literal("")),
+  images: z.array(z.string()).optional(),
   category: z.string().optional(),
   players: z.string().optional(),
   playTime: z.string().optional(),
@@ -53,7 +54,8 @@ export default function NewProductPage() {
       description: "",
       price: "",
       stock: "0",
-      image: "",
+      thumbnail: "",
+      images: [],
       category: "",
       players: "",
       playTime: "",
@@ -73,7 +75,8 @@ export default function NewProductPage() {
         description: data.description?.trim() || undefined,
         price: parseFloat(data.price),
         stock: parseInt(data.stock || "0"),
-        image: data.image?.trim() || undefined,
+        thumbnail: data.thumbnail?.trim() || undefined,
+        images: data.images || undefined,
         category: data.category?.trim() || undefined,
         players: data.players?.trim() || undefined,
         playTime: data.playTime?.trim() || undefined,
@@ -265,12 +268,14 @@ export default function NewProductPage() {
               />
             </div>
 
+            {/* legacy single `image` removed; use `thumbnail` and `images` */}
+
             <FormField
               control={form.control}
-              name="image"
+              name="thumbnail"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Product Image</FormLabel>
+                  <FormLabel>Thumbnail (used on product card)</FormLabel>
                   <FormControl>
                     <ImageUpload
                       value={field.value}
@@ -283,6 +288,54 @@ export default function NewProductPage() {
                 </FormItem>
               )}
             />
+
+            {/* Gallery images - support multiple */}
+            <FormItem>
+              <FormLabel>Gallery Images</FormLabel>
+              <div className="space-y-3">
+                {(form.watch("images") || []).map((img, idx) => (
+                  <div key={idx} className="flex items-start gap-3">
+                    <ImageUpload
+                      value={img}
+                      onChange={(url) => {
+                        const arr = form.getValues("images") || [];
+                        arr[idx] = url;
+                        form.setValue("images", arr);
+                      }}
+                      onUpload={adminProductAPI.uploadImage}
+                      disabled={loading}
+                    />
+                    <div className="mt-2">
+                      <button
+                        type="button"
+                        className="btn btn-sm text-sm text-red-500"
+                        onClick={() => {
+                          const arr = form.getValues("images") || [];
+                          arr.splice(idx, 1);
+                          form.setValue("images", arr);
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ))}
+
+                <div>
+                  <button
+                    type="button"
+                    className="btn btn-sm bg-primary text-white"
+                    onClick={() => {
+                      const arr = form.getValues("images") || [];
+                      arr.push("");
+                      form.setValue("images", arr);
+                    }}
+                  >
+                    Add Image
+                  </button>
+                </div>
+              </div>
+            </FormItem>
 
             <FormField
               control={form.control}

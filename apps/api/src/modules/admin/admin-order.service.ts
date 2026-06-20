@@ -27,7 +27,8 @@ export const listAllOrders = async () => {
             select: {
               id: true,
               name: true,
-              image: true,
+              thumbnail: true,
+              images: true,
             },
           },
         },
@@ -70,7 +71,8 @@ export const updateOrderStatus = async (
             select: {
               id: true,
               name: true,
-              image: true,
+              thumbnail: true,
+              images: true,
             },
           },
         },

@@ -111,11 +111,16 @@ export default function OrdersPage() {
                         className="flex gap-4 items-center border-b border-gray-100 last:border-0 pb-4 last:pb-0"
                       >
                         <div className="h-16 w-16 shrink-0 overflow-hidden rounded border border-gray-200">
-                          <img
-                            src={getProductImageUrl(item.product.image)!}
-                            alt={item.product.name}
-                            className="h-full w-full object-cover"
-                          />
+                          {(() => {
+                            const imgPath = item.product.thumbnail || (item.product.images && item.product.images.length > 0 ? item.product.images[0] : undefined);
+                            return (
+                              <img
+                                src={getProductImageUrl(imgPath) || "/images/product-img.png"}
+                                alt={item.product.name}
+                                className="h-full w-full object-cover"
+                              />
+                            );
+                          })()}
                         </div>
                         <div className="flex-1">
                           <p className="text-sm font-medium text-gray-900">

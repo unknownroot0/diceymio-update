@@ -40,7 +40,11 @@ const cardThemes = [
 
 function ProductCard({ product, themeIndex, onAdd }: { product: Product; themeIndex: number; onAdd: (product: Product) => Promise<void> }) {
   const theme = cardThemes[themeIndex % cardThemes.length];
-  const imageUrl = product.image ? getProductImageUrl(product.image) : "/images/goyendagiri.png";
+  const imageUrl = product.thumbnail
+    ? getProductImageUrl(product.thumbnail)
+    : product.images && product.images.length > 0
+    ? getProductImageUrl(product.images[0])
+    : "/images/goyendagiri.png";
   const discount = 20;
   const rating = 5.0;
 
