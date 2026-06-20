@@ -13,6 +13,13 @@ export const adminProductAPI = {
     price: number;
     stock: number;
     image?: string;
+    category?: string;
+    players?: string;
+    playTime?: string;
+    sku?: string;
+    cardMaterial?: string;
+    shippingInfo?: string;
+    howToPlayUrl?: string;
   }): Promise<Product> => {
     const response = await api.post("/admin/products", data);
     return response.data.data;
@@ -26,6 +33,13 @@ export const adminProductAPI = {
       price?: number;
       stock?: number;
       image?: string;
+      category?: string;
+      players?: string;
+      playTime?: string;
+      sku?: string;
+      cardMaterial?: string;
+      shippingInfo?: string;
+      howToPlayUrl?: string;
     }
   ): Promise<Product> => {
     const response = await api.put(`/admin/products/${id}`, data);

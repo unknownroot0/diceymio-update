@@ -65,6 +65,13 @@ model Product {
   price       Decimal  @db.Decimal(10, 2)
   image       String?  // S3 URL or local path
   stock       Int      @default(0)
+  category    String?
+  players     String?
+  playTime    String?
+  sku         String?  @unique
+  cardMaterial String?
+  shippingInfo String?
+  howToPlayUrl String?
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

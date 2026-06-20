@@ -77,7 +77,7 @@ function ProductCard({ product, themeIndex, onAdd }: { product: Product; themeIn
             <p className="text-sm font-medium text-[#FEF5DECC]">30-45 min</p>
           </div>
         </div>
-        <Link href={`/products/`} className="text-xl md:text-2xl font-medium text-[#FEF5DE] hover:text-[#EAEA4C] font-phudu">{product.name}</Link>
+        <Link href={`/products/${product.id}`} className="text-xl md:text-2xl font-medium text-[#FEF5DE] hover:text-[#EAEA4C] font-phudu">{product.name}</Link>
 
 
         <div className="flex flex-wrap items-center justify-between gap-3">

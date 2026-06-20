@@ -4,6 +4,13 @@ export type Product = {
   description?: string;
   price: number;
   image?: string;
+  category?: string;
+  players?: string;
+  playTime?: string;
+  sku?: string;
+  cardMaterial?: string;
+  shippingInfo?: string;
+  howToPlayUrl?: string;
   stock: number;
   isActive: boolean;
   createdAt: string;

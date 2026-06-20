@@ -6,6 +6,13 @@ export const createProductSchema = z.object({
   price: z.number().positive("Price must be positive"),
   stock: z.number().int().nonnegative().default(0),
   image: z.string().optional(),
+  category: z.string().optional(),
+  players: z.string().optional(),
+  playTime: z.string().optional(),
+  sku: z.string().optional(),
+  cardMaterial: z.string().optional(),
+  shippingInfo: z.string().optional(),
+  howToPlayUrl: z.string().url().optional(),
 });
 
 export const updateProductSchema = createProductSchema.partial();
