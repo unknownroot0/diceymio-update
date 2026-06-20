@@ -70,7 +70,7 @@ export default function CouponsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-accent font-bold md:text-2xl text-xl">Coupons</h2>
+          <h2 className="text-accent font-bold md:text-2xl text-xl font-sans">Coupons</h2>
           <p className="text-accent-foreground md:text-base text-sm">
             Manage your promotional codes and discounts
           </p>
@@ -163,7 +163,7 @@ export default function CouponsPage() {
                           <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
                             Specific Product
                           </span>
-                          <span className="text-sm text-slate-600 dark:text-slate-400 line-clamp-1 max-w-[150px]">
+                          <span className="text-sm text-slate-600 dark:text-slate-400 line-clamp-1 max-w-37.5">
                             {coupon.product?.name || "Product Deleted"}
                           </span>
                         </div>

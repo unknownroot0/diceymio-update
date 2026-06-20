@@ -125,7 +125,7 @@ export default function NewCouponPage() {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-accent font-bold md:text-2xl text-xl">Create New Coupon</h2>
+          <h2 className="text-accent font-bold md:text-2xl text-xl font-sans">Create New Coupon</h2>
           <p className="text-accent-foreground md:text-base text-sm">
             Set up a new discount code for your customers
           </p>
@@ -247,7 +247,7 @@ export default function NewCouponPage() {
                               <SelectValue placeholder="Select product" />
                             </SelectTrigger>
                           </FormControl>
-                          <SelectContent className="max-h-[300px] dark:bg-[#191B1F] dark:border-slate-800">
+                          <SelectContent className="max-h-75 dark:bg-[#191B1F] dark:border-slate-800">
                             <SelectItem value="all">
                               <div className="flex items-center gap-2">
                                 <Package className="size-4" /> All Products

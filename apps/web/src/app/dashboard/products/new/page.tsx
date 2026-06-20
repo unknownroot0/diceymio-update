@@ -74,7 +74,7 @@ export default function NewProductPage() {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-accent font-bold md:text-2xl text-xl">Add New Product</h2>
+          <h2 className="text-accent font-bold md:text-2xl text-xl font-sans">Add New Product</h2>
           <p className="text-accent-foreground md:text-base text-sm">
             Add a new product to your catalog
           </p>

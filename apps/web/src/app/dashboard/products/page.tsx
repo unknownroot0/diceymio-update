@@ -100,7 +100,7 @@ export default function ProductsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-accent font-bold md:text-2xl text-xl">
+          <h2 className="text-accent font-bold md:text-2xl text-xl font-sans">
             Products
           </h2>
           <p className="text-accent-foreground md:text-base text-sm">
@@ -186,7 +186,7 @@ export default function ProductsPage() {
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent border-default bg-muted/50">
-                  <TableHead className="w-[300px]">Product</TableHead>
+                  <TableHead className="w-75">Product</TableHead>
                   <TableHead>Price</TableHead>
                   <TableHead>Stock</TableHead>
                   <TableHead>Status</TableHead>
@@ -217,7 +217,7 @@ export default function ProductsPage() {
                             {product.name}
                           </span>
                           {product.description && (
-                            <span className="text-xs text-muted-foreground line-clamp-1 max-w-[200px]">
+                            <span className="text-xs text-muted-foreground line-clamp-1 max-w-50">
                               {product.description}
                             </span>
                           )}

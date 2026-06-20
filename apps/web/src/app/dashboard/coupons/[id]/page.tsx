@@ -159,7 +159,7 @@ export default function EditCouponPage() {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-accent font-bold md:text-2xl text-xl">Edit Coupon</h2>
+          <h2 className="text-accent font-bold md:text-2xl text-xl font-sans">Edit Coupon</h2>
           <p className="text-accent-foreground md:text-base text-sm">
             Update existing discount code configuration
           </p>
@@ -281,7 +281,7 @@ export default function EditCouponPage() {
                               <SelectValue placeholder="Select product" />
                             </SelectTrigger>
                           </FormControl>
-                          <SelectContent className="max-h-[300px] dark:bg-[#191B1F] dark:border-slate-800">
+                          <SelectContent className="max-h-75 dark:bg-[#191B1F] dark:border-slate-800">
                             <SelectItem value="all">
                               <div className="flex items-center gap-2">
                                 <Package className="size-4" /> All Products

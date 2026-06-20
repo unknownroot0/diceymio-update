@@ -114,7 +114,7 @@ export default function OrdersPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-accent font-bold md:text-2xl text-xl">Orders</h2>
+          <h2 className="text-accent font-bold md:text-2xl text-xl font-sans">Orders</h2>
           <p className="text-accent-foreground md:text-base text-sm">
             Manage customer orders
           </p>
@@ -236,7 +236,7 @@ export default function OrdersPage() {
                         }
                         disabled={updatingId === order.id}
                       >
-                        <SelectTrigger className="h-8 w-[130px] ml-auto border-default">
+                        <SelectTrigger className="h-8 w-32.5 ml-auto border-default">
                           <SelectValue placeholder="Update status" />
                         </SelectTrigger>
                         <SelectContent align="end">

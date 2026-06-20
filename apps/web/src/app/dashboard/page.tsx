@@ -63,7 +63,7 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-accent font-bold md:text-2xl text-xl">
+          <h2 className="text-accent font-bold md:text-2xl text-xl font-sans">
             Dashboard
           </h2>
           <p className="text-accent-foreground md:text-base text-sm">

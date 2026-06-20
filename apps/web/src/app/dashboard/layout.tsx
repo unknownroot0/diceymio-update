@@ -40,7 +40,7 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="flex">
+    <div className="flex bg-[#FAFAFB] dark:bg-[#141414]">
       {/* Sidebar Component */}
       <AdminSidebar
         isSidebarCollapsed={isSidebarCollapsed}
@@ -53,7 +53,7 @@ export default function DashboardLayout({
 
       {/* Main Content Area */}
       <div
-        className={`${isSidebarCollapsed ? "xl:pl-24" : "xl:pl-[272px]"} w-full transition-all duration-300`}
+        className={`${isSidebarCollapsed ? "xl:pl-24" : "xl:pl-68"} w-full transition-all duration-300`}
       >
         <div className="flex flex-col justify-between w-full min-h-svh">
           <AdminHeader

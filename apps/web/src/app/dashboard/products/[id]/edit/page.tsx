@@ -104,7 +104,7 @@ export default function EditProductPage() {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-accent font-bold md:text-2xl text-xl">Edit Product</h2>
+          <h2 className="text-accent font-bold md:text-2xl text-xl font-sans">Edit Product</h2>
           <p className="text-accent-foreground md:text-base text-sm">
             Update product details
           </p>

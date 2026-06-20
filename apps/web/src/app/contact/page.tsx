@@ -230,7 +230,7 @@ export default function ContactPage() {
                           <PenLine className="absolute left-4 top-4 size-4 text-white transition-colors z-10" />
                           <Textarea
                             placeholder="Message"
-                            className="pl-10.5 bg-[#FFFFFF17] backdrop-blur-sm border-[#FFFFFF1F] text-white placeholder:text-[#FFFFFF94] min-h-[140px] focus:border-[#69E5BB]/50 transition-all resize-none pt-3.5"
+                            className="pl-10.5 bg-[#FFFFFF17] backdrop-blur-sm border-[#FFFFFF1F] text-white placeholder:text-[#FFFFFF94] min-h-35 focus:border-[#69E5BB]/50 transition-all resize-none pt-3.5"
                             {...field}
                           />
                         </div>

@@ -72,7 +72,7 @@ export default function CustomersPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-accent font-bold md:text-2xl text-xl">Customers</h2>
+          <h2 className="text-accent font-bold md:text-2xl text-xl font-sans">Customers</h2>
           <p className="text-accent-foreground md:text-base text-sm">
             View and manage all users
           </p>

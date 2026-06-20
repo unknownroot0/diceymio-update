@@ -133,7 +133,7 @@ export default function ProfilePage() {
   return (
     <div className="max-w-7xl mx-auto space-y-6 pb-10">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
+        <h1 className="text-3xl font-bold tracking-tight text-slate-800 dark:text-slate-100 font-sans">
           Settings
         </h1>
         <p className="text-slate-500 dark:text-slate-400">
@@ -142,7 +142,7 @@ export default function ProfilePage() {
       </div>
 
       <Tabs defaultValue="profile" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 lg:w-[400px] mb-8">
+        <TabsList className="grid w-full grid-cols-2 lg:w-100 mb-8">
           <TabsTrigger value="profile" className="flex items-center gap-2">
             <User className="size-4" />
             Profile
