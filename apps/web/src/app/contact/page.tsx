@@ -67,7 +67,7 @@ export default function ContactPage() {
       />
 
       {/* Content Container */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 py-20 lg:py-28">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 pb-20 lg:pb-28 pt-32">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-16 lg:gap-24 items-start">
           {/* Contact Info */}
           <div>

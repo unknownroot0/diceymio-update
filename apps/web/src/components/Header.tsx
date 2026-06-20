@@ -4,7 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Search, ShoppingBag, User, Menu, X, ChevronDown, LogOut, LayoutDashboard } from "lucide-react";
+import {
+  Search,
+  ShoppingBag,
+  User,
+  Menu,
+  X,
+  ChevronDown,
+  LogOut,
+  LayoutDashboard,
+} from "lucide-react";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { useCartStore } from "@/store/cartStore";
 import { useCartSheetStore } from "@/store/cartSheetStore";
@@ -49,7 +58,6 @@ export default function Header() {
 
   return (
     <>
-      {/* ─── Main Header ─────────────────────────────────────────────────── */}
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
@@ -59,12 +67,19 @@ export default function Header() {
       >
         <div className="max-w-7xl mx-auto px-6 h-[72px] flex items-center justify-between gap-6">
           {/* Logo */}
-          <Link href="/" className="shrink-0 flex items-center" aria-label="Diceymio home">
+          <Link
+            href="/"
+            className="shrink-0 flex items-center"
+            aria-label="Diceymio home"
+          >
             <Image src={Logo} alt="Diceymio" className="h-8 w-auto" />
           </Link>
 
-          {/* ─── Desktop Nav ───────────────────────────────────────────── */}
-          <nav className="hidden lg:flex items-center gap-8" aria-label="Primary navigation">
+          {/* Desktop Nav */}
+          <nav
+            className="hidden lg:flex items-center gap-8"
+            aria-label="Primary navigation"
+          >
             {navLinks.map((link) => {
               const isActive = pathname === link.href;
               return (
@@ -78,15 +93,12 @@ export default function Header() {
                   }`}
                 >
                   {link.label}
-                  {link.hasDropdown && (
-                    <ChevronDown className="size-3.5 opacity-60 mt-px" />
-                  )}
                 </Link>
               );
             })}
           </nav>
 
-          {/* ─── Right-side Icons ──────────────────────────────────────── */}
+          {/* Right-side Icons */}
           <div className="flex items-center gap-0.5">
             {/* Search */}
             <button
@@ -135,7 +147,7 @@ export default function Header() {
         </div>
       </header>
 
-      {/* ─── Mobile Navigation Sheet ─────────────────────────────────────── */}
+      {/* Mobile Navigation Sheet */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent
           side="left"
@@ -143,7 +155,11 @@ export default function Header() {
         >
           {/* Sheet Header */}
           <div className="flex items-center justify-between pb-4 mb-2 border-b border-[#FFFFFF1A]">
-            <Link href="/" onClick={() => setMobileOpen(false)} aria-label="Diceymio home">
+            <Link
+              href="/"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Diceymio home"
+            >
               <Image src={Logo} alt="Diceymio" className="h-7 w-auto" />
             </Link>
             <button
@@ -156,7 +172,10 @@ export default function Header() {
           </div>
 
           {/* Nav links */}
-          <nav className="flex-1 flex flex-col gap-1 overflow-y-auto" aria-label="Mobile navigation">
+          <nav
+            className="flex-1 flex flex-col gap-1 overflow-y-auto"
+            aria-label="Mobile navigation"
+          >
             {navLinks.map((link) => {
               const isActive = pathname === link.href;
               return (

@@ -16,7 +16,7 @@ const SLIDES = [
     description:
       "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s",
     image: "/images/shorojontro-game-box.png",
-    bgImage: "/images/banner-slider-bg.png",
+    bgImage: "/images/shorojontro-banner.png",
     buyLink: "/products/shorojontro",
     learnMoreLink: "/products/shorojontro",
   },
@@ -26,7 +26,7 @@ const SLIDES = [
     description:
       "Explore the latest addition to our collection. Strategy, fun, and excitement all in one box.",
     image: "/images/shorojontro-game-box.png", // Using the same image for now
-    bgImage: "/images/banner-slider-bg.png",
+    bgImage: "/images/shorojontro-banner.png",
     buyLink: "/products/new-game",
     learnMoreLink: "/products/new-game",
   },
@@ -68,7 +68,7 @@ export function HeroSlider() {
   }, [emblaApi, setScrollSnaps, onSelect]);
 
   return (
-    <section className="relative w-full h-150 md:h-175 overflow-hidden">
+    <section className="relative w-full lg:h-[90svh] overflow-hidden">
       <div className="overflow-hidden h-full" ref={emblaRef}>
         <div className="flex h-full">
           {SLIDES.map((slide) => (
@@ -82,15 +82,22 @@ export function HeroSlider() {
                   src={slide.bgImage}
                   alt="Banner Background"
                   fill
-                  className="object-"
+                  className="object-cover"
                   priority
                 />
               </div>
 
-              {/* Content Container */}
+              {/* Gradient Overlay */}
+              <div
+                className="absolute inset-0 z-1"
+                style={{
+                  background:
+                    "linear-gradient(-90deg, rgba(0, 0, 0, 0.00) 0%, #042B19 100%)",
+                }}
+              />
+
               <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center w-full">
-                  {/* Left Side: Content */}
                   <div className="max-w-xl animate-fade-in-up">
                     <h1 className="text-6xl md:text-8xl font-bold text-[#facc15] mb-6 font-['Hind_Siliguri']">
                       {slide.title}
@@ -113,17 +120,14 @@ export function HeroSlider() {
                       </Link>
                     </div>
                   </div>
-
-                  {/* Right Side: Product Image */}
-                  <div className="hidden lg:flex justify-center items-center animate-fade-in-right">
-                    <div className="relative w-100 h-137.5 transform hover:rotate-2 transition-transform duration-500">
-                      <Image
-                        src={slide.image}
-                        alt={slide.title}
-                        fill
-                        className="object-contain drop-shadow-[0_35px_35px_rgba(0,0,0,0.6)]"
-                      />
-                    </div>
+                  <div className="flex justify-center animate-fade-in-up">
+                    <Image
+                      src={slide.image}
+                      alt={slide.title}
+                      width={242}
+                      height={337}
+                      className="object-contain w-[242px]! hover:rotate-3 transition-all duration-500"
+                    />
                   </div>
                 </div>
               </div>
