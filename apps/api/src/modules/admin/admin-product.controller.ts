@@ -1,6 +1,6 @@
 import { asyncHandler } from "../../middleware/asyncHandler";
 import { sendSuccess } from "../../utils/response";
-import { BadRequestError } from "../../utils/errors";
+import { BadRequestError, ConflictError } from "../../utils/errors";
 import { createProductSchema, updateProductSchema } from "./admin-product.validation";
 import {
   listAllProductsAdmin,
@@ -21,8 +21,18 @@ export const createProductController = asyncHandler(async (req, res) => {
     throw new BadRequestError(result.error.issues[0].message);
   }
 
-  const product = await createProduct(result.data);
-  sendSuccess(res, 201, product, "Product created successfully");
+  try {
+    const product = await createProduct(result.data);
+    sendSuccess(res, 201, product, "Product created successfully");
+  } catch (err: any) {
+    // Convert Prisma unique constraint error into a ConflictError for a friendly response
+    if (err && err.code === "P2002") {
+      const target = err.meta?.target ? String(err.meta.target) : "unique field";
+      throw new ConflictError(`Duplicate value for ${target}`);
+    }
+
+    throw err;
+  }
 });
 
 export const updateProductController = asyncHandler(async (req, res) => {

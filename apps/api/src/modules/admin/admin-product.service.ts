@@ -1,5 +1,5 @@
 import prisma from "../../config/database";
-import { NotFoundError } from "../../utils/errors";
+import { NotFoundError, ConflictError } from "../../utils/errors";
 import { CreateProductInput, UpdateProductInput } from "./admin-product.validation";
 
 export const listAllProductsAdmin = async () => {
@@ -10,6 +10,13 @@ export const listAllProductsAdmin = async () => {
 };
 
 export const createProduct = async (input: CreateProductInput) => {
+  // If an SKU was provided, ensure it's unique to avoid DB unique constraint errors (P2002).
+  if (input.sku) {
+    const existing = await prisma.product.findUnique({ where: { sku: input.sku } });
+    if (existing) {
+      throw new ConflictError("SKU already in use for another product");
+    }
+  }
   // Attempt to create with all fields. If the Prisma client / DB schema
   // hasn't been updated yet this may throw (unknown arg or DB error).
   // In that case, fall back to creating with the original minimal fields
