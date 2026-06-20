@@ -126,7 +126,7 @@ export function HeroSlider() {
                       alt={slide.title}
                       width={242}
                       height={337}
-                      className="object-contain w-[242px]! hover:rotate-3 transition-all duration-500"
+                      className="object-contain w-60.5! hover:rotate-3 transition-all duration-500"
                     />
                   </div>
                 </div>

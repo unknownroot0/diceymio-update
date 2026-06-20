@@ -153,7 +153,7 @@ export function AllProducts() {
         <div className="mb-12 flex gap-4 items-center justify-between flex-wrap">
           <h1 className="text-2xl md:text-3xl font-semibold text-[#FEF5DE]">Diceymio Games</h1>
           <Select defaultValue="all">
-            <SelectTrigger className="w-[160px] border-2 border-b-4 border-[#FEF5DE]">
+            <SelectTrigger className="w-40 border-2 border-b-4 border-[#FEF5DE]">
               <SelectValue placeholder="Sort by" />
             </SelectTrigger>
             <SelectContent>

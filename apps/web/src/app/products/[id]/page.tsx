@@ -92,15 +92,15 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                 </div>
               </div>
             )}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
               <div>
-                <div className="h-116 w-136.5 rounded-xl overflow-hidden border border-[#4E4E4E]">
+                <div className="lg:h-116 xl:w-136.5 w-fit rounded-xl overflow-hidden border border-[#4E4E4E]">
                   <img src={mainImage} alt={product.name} className="w-full h-full object-contain cursor-zoom-in" onClick={() => setShowModal(true)} />
                 </div>
 
                 <div className="mt-8 flex gap-3">
                   {gallery.length === 0 ? (
-                    <div className="w-20 h-20 bg-card p-1 rounded-md border">
+                    <div className="size-20 bg-card p-1 rounded-md border">
                       <img src={imageUrl} alt={`${product.name}-thumb`} className="w-full h-full object-contain" />
                     </div>
                   ) : (
@@ -109,7 +109,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                         key={i}
                         type="button"
                         onClick={() => setSelectedIndex(i)}
-                        className={`size-23 rounded-md overflow-hidden border ${i === selectedIndex ? "border-[#EAEA4C]" : "border-[#FFFFFF33]"}`}
+                        className={`lg:size-23 size-16 rounded-md overflow-hidden border ${i === selectedIndex ? "border-[#EAEA4C]" : "border-[#FFFFFF33]"}`}
                       >
                         <img src={getProductImageUrl(img)} alt={`${product.name}-${i}`} className="w-full h-full object-contain" />
                       </button>
@@ -130,10 +130,10 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                   <span className="text-sm text-[#FEF5DE]">5.00 (120)</span>
                 </div>
 
-                <h1 className="lg:text-6xl md:text-4xl text-3xl font-bold text-[#FBB24A]">{product.name}</h1>
+                <h1 className="xl:text-6xl md:text-4xl text-3xl font-bold text-[#FBB24A]">{product.name}</h1>
                 <p className="text-sm text-[#FEF5DECC]">{desc}</p>
 
-                <div className="flex items-center gap-x-10 gap-y-4 flex-wrap">
+                <div className="flex items-center gap-x-10 gap-y-4 flex-wrap lg:py-5 py-3">
                   <div className="flex items-center gap-3">
                     <div className="relative size-7.5 rounded-md flex justify-center items-center bg-[#FBB24A36] backdrop-blur-md border border-[#FBB24A] text-[#FEF5DE] rotate-45 overflow-hidden">
                       <span className="size-4 rounded-full bg-[#FBB24A] absolute -top-2 -left-2" />
@@ -168,12 +168,12 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                 </div>
 
                 {product.stock > 0 ?
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 lg:py-5 py-3">
                     <span className="size-2.75 rounded-full" style={{background: "linear-gradient(180deg, #00E208 0%, #006304 100%)"}} />
                     <p className="text-[#FEF5DECC] text-sm font-medium">Available in stock</p>
                   </div>
                   : 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 lg:py-5 py-3">
                     <span className="size-2.75 rounded-full" style={{background: "linear-gradient(180deg, #f54f7b 0%, #B70635 100%)"}} />
                     <p className="text-[#f54f7b] text-sm font-medium">Out of stock</p>
                   </div>
@@ -195,7 +195,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                       </svg>
                     </button>
                   </div>
-                  <button className="px-8 h-11 bg-[#69E5BB] text-[#12100A] text-sm border-2 border-b-4 border-[#008C5C] rounded-lg font-semibold transition-all active:scale-95 cursor-pointer flex items-center gap-2 uppercase font-phudu">
+                  <button className="lg:px-8 md:px-6 px-5 h-11 bg-[#69E5BB] text-[#12100A] text-sm border-2 border-b-4 border-[#008C5C] rounded-lg font-semibold transition-all active:scale-95 cursor-pointer flex items-center gap-2 uppercase font-phudu">
                     <span>
                       <svg width="19" height="18" viewBox="0 0 19 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M0.75 0.75H3.84091L5.91182 10.9519C5.98248 11.3027 6.17602 11.6178 6.45856 11.842C6.7411 12.0663 7.09463 12.1854 7.45727 12.1786H14.9682C15.3308 12.1854 15.6844 12.0663 15.9669 11.842C16.2494 11.6178 16.443 11.3027 16.5136 10.9519L17.75 4.55952H4.61364M7.70455 15.9881C7.70455 16.4089 7.35858 16.75 6.93182 16.75C6.50505 16.75 6.15909 16.4089 6.15909 15.9881C6.15909 15.5673 6.50505 15.2262 6.93182 15.2262C7.35858 15.2262 7.70455 15.5673 7.70455 15.9881ZM16.2045 15.9881C16.2045 16.4089 15.8586 16.75 15.4318 16.75C15.0051 16.75 14.6591 16.4089 14.6591 15.9881C14.6591 15.5673 15.0051 15.2262 15.4318 15.2262C15.8586 15.2262 16.2045 15.5673 16.2045 15.9881Z" stroke="black" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -203,7 +203,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                     </span>
                     <span>Add to cart</span>
                   </button>
-                  <button className="px-8 h-11 bg-[#EAEA4C] text-[#12100A] text-sm border-2 border-b-4 border-[#8D8D10] rounded-lg font-semibold transition-all active:scale-95 cursor-pointer flex items-center gap-2 uppercase font-phudu">
+                  <button className="lg:px-8 md:px-6 px-5 h-11 bg-[#EAEA4C] text-[#12100A] text-sm border-2 border-b-4 border-[#8D8D10] rounded-lg font-semibold transition-all active:scale-95 cursor-pointer flex items-center gap-2 uppercase font-phudu">
                     <span>
                       <svg width="15" height="16" viewBox="0 0 15 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M7.97222 0.750061L0.75 9.15006H7.25L6.52778 14.7501L13.75 6.35006H7.25L7.97222 0.750061Z" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -275,7 +275,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
         <div className="mx-auto max-w-7xl px-6 lg:py-20 py-16 space-y-12">
           <h1 className="text-2xl md:text-3xl font-semibold text-[#FEF5DE]">Product Details</h1>
           
-          <div className="grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-12">
+          <div className="grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 lg:gap-24 gap-12">
             <div className="lg:col-span-2 col-span-1 space-y-10">
               <div className="space-y-3">
                 <p className="text-[#FEF5DECC] font-bold md:text-xl text-lg">Description</p>
