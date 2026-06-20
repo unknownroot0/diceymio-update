@@ -32,6 +32,13 @@ const productSchema = z.object({
   price: z.string().min(1, "Price is required").refine(val => !isNaN(parseFloat(val)) && parseFloat(val) > 0, "Price must be a positive number"),
   stock: z.string().min(1, "Stock is required").refine(val => !isNaN(parseInt(val)) && parseInt(val) >= 0, "Stock must be 0 or greater"),
   image: z.string().optional().or(z.literal("")),
+  category: z.string().optional(),
+  players: z.string().optional(),
+  playTime: z.string().optional(),
+  sku: z.string().optional(),
+  cardMaterial: z.string().optional(),
+  shippingInfo: z.string().optional(),
+  howToPlayUrl: z.string().url().optional(),
 });
 
 type ProductFormData = z.infer<typeof productSchema>;
@@ -46,12 +53,20 @@ export default function EditProductPage() {
 
   const form = useForm<ProductFormData>({
     resolver: zodResolver(productSchema),
+    mode: "onTouched",
     defaultValues: {
       name: "",
       description: "",
       price: "",
       stock: "0",
       image: "",
+      category: "",
+      players: "",
+      playTime: "",
+      sku: "",
+      cardMaterial: "",
+      shippingInfo: "",
+      howToPlayUrl: "",
     },
   });
 
@@ -65,6 +80,13 @@ export default function EditProductPage() {
         price: String(product.price),
         stock: String(product.stock),
         image: product.image || "",
+        category: product.category || "",
+        players: product.players || "",
+        playTime: product.playTime || "",
+        sku: product.sku || "",
+        cardMaterial: product.cardMaterial || "",
+        shippingInfo: product.shippingInfo || "",
+        howToPlayUrl: product.howToPlayUrl || "",
       });
     }
   }, [product, form]);
@@ -85,6 +107,13 @@ export default function EditProductPage() {
         price: parseFloat(data.price),
         stock: parseInt(data.stock || "0"),
         image: data.image?.trim() || undefined,
+        category: data.category?.trim() || undefined,
+        players: data.players?.trim() || undefined,
+        playTime: data.playTime?.trim() || undefined,
+        sku: data.sku?.trim() || undefined,
+        cardMaterial: data.cardMaterial?.trim() || undefined,
+        shippingInfo: data.shippingInfo?.trim() || undefined,
+        howToPlayUrl: data.howToPlayUrl?.trim() || undefined,
       });
       toast.success("Product updated successfully");
       router.push("/dashboard/products");
@@ -186,6 +215,96 @@ export default function EditProductPage() {
                     <FormLabel>Stock</FormLabel>
                     <FormControl>
                       <Input type="number" min={0} {...field} className="h-11" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormField
+                control={form.control}
+                name="category"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Category</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="e.g. Board Game" className="h-11" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="players"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Estimated Players</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="e.g. 2-4 Players" className="h-11" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormField
+                control={form.control}
+                name="playTime"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Estimated Playing Time</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="e.g. 30-45 min" className="h-11" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="sku"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>SKU</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="SKU12345" className="h-11" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormField
+                control={form.control}
+                name="cardMaterial"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Card Material</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="e.g. Hard Paper" className="h-11" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="howToPlayUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>How to Play (Video URL)</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="https://youtube.com/..." className="h-11" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
