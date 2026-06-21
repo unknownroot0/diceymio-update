@@ -586,13 +586,17 @@ export const handleSslcommerzFailure = async (payload: any) => {
 
   if (!orderNumber) {
     console.warn("[SSLCommerz] Failure callback received with no tran_id", payload);
-    return;
+    return undefined;
   }
 
   console.log(`[SSLCommerz] Payment ${gatewayStatus} for order ${orderNumber}`);
-  await markOnlineOrderFailed(orderNumber).catch((err) => {
+  try {
+    const result = await markOnlineOrderFailed(orderNumber);
+    return result;
+  } catch (err) {
     console.error(`[SSLCommerz] Failed to mark order ${orderNumber} as failed:`, err);
-  });
+    return undefined;
+  }
 };
 
 export const getUserOrders = async (userId: string) => {

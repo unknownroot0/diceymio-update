@@ -79,8 +79,8 @@ export const sslcommerzSuccessController = async (req: any, res: any) => {
   try {
     const order = await handleSslcommerzSuccess({ ...req.query, ...req.body });
     const dest = new URL("/order-confirmation", webUrl());
-    dest.searchParams.set("orderId", order.id);
-    if (order.viewToken) dest.searchParams.set("viewToken", order.viewToken);
+    if (order && order.id) dest.searchParams.set("orderId", order.id);
+    if (order && order.viewToken) dest.searchParams.set("viewToken", order.viewToken);
     return res.redirect(303, dest.toString());
   } catch (err) {
     console.error("[SSLCommerz success error]", err);
@@ -90,13 +90,21 @@ export const sslcommerzSuccessController = async (req: any, res: any) => {
 
 export const sslcommerzFailController = async (req: any, res: any) => {
   try {
-    await handleSslcommerzFailure({ ...req.query, ...req.body });
+    const order = await handleSslcommerzFailure({ ...req.query, ...req.body });
+    const dest = new URL("/payment/failed", webUrl());
+    if (order && order.id) {
+      dest.searchParams.set("orderId", order.id);
+    }
+    if (order && order.viewToken) {
+      dest.searchParams.set("viewToken", order.viewToken);
+    }
+    return res.redirect(303, dest.toString());
   } catch (err) {
     console.error("[SSLCommerz fail error]", err);
+    return res.redirect(303, new URL("/payment/failed", webUrl()).toString());
   }
-  return res.redirect(303, new URL("/payment/failed", webUrl()).toString());
 };
-
+// ORD-1782046101660-32MG2TV7W
 // IPN is a server-to-server POST from SSLCommerz. Always respond 200 — any non-2xx
 // causes SSLCommerz to retry indefinitely. Errors are logged but not re-thrown.
 export const sslcommerzIpnController = async (req: any, res: any) => {

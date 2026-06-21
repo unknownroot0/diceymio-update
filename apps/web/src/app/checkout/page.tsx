@@ -201,7 +201,7 @@ export default function CheckoutPage() {
                     value={fullAddress}
                     onChange={(e) => setFullAddress(e.target.value)}
                     required
-                    className="w-full bg-[#202722]/80 border-[#38433C] text-white placeholder:text-gray-500 pl-11 pt-3 min-h-[100px] rounded-xl focus:border-[#EAEA4C]/50 transition-colors resize-none"
+                    className="w-full bg-[#202722]/80 border-[#38433C] text-white placeholder:text-gray-500 pl-11 pt-3 min-h-25 rounded-xl focus:border-[#EAEA4C]/50 transition-colors resize-none"
                   />
                 </div>
                 <div className="relative">
