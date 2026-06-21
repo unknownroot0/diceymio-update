@@ -107,8 +107,7 @@ export const validateAndCalculateDiscount = async (code: string, items: { produc
     // Product-specific coupon
     const item = pricedItems.find((i) => i.productId === coupon.productId);
     if (!item) {
-      const product = await prisma.product.findUnique({ where: { id: coupon.productId } });
-      throw new Error(`This coupon is only valid for: ${product?.name || 'a specific product'}`);
+      throw new Error(`This is not a valid coupon for this product.`);
     }
 
     const itemTotal = item.price * item.quantity;

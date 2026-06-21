@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { ArrowLeft, User, Phone, Mail, MapPin, Info } from "lucide-react";
+import { ArrowLeft, User, Phone, Mail, MapPin, Info, ScrollText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -202,6 +202,18 @@ export default function CheckoutPage() {
                     onChange={(e) => setFullAddress(e.target.value)}
                     required
                     className="w-full bg-[#202722]/80 border-[#38433C] text-white placeholder:text-gray-500 pl-11 pt-3 min-h-[100px] rounded-xl focus:border-[#EAEA4C]/50 transition-colors resize-none"
+                  />
+                </div>
+                <div className="relative">
+                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                    <ScrollText className="w-4 h-4" />
+                  </div>
+                  <Input
+                    placeholder="Notes (Optional)"
+                    type="text"
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    className="w-full bg-[#202722]/80 border-[#38433C] text-white placeholder:text-gray-500 pl-11 h-12 rounded-xl focus:border-[#EAEA4C]/50 transition-colors"
                   />
                 </div>
               </div>
