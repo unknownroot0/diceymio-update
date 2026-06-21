@@ -17,6 +17,10 @@ export const authAPI = {
     return response.data.data as AuthResponse;
   },
 
+  logout: async () => {
+    await api.post("/auth/logout");
+  },
+
   getMe: async () => {
     const response = await api.get("/auth/me");
     return response.data.data;
@@ -72,13 +76,35 @@ export const orderAPI = {
     return response.data.data;
   },
 
+  checkout: async (data: {
+    fullName: string;
+    phone: string;
+    email?: string;
+    fullAddress: string;
+    notes?: string;
+    paymentMethod: "cod" | "online";
+    shippingZone: "inside" | "sub" | "outside";
+    couponCode?: string;
+    items?: { productId: string; quantity: number }[];
+  }) => {
+    const response = await api.post("/orders/checkout", data);
+    return response.data.data;
+  },
+
   getOrders: async () => {
     const response = await api.get("/orders");
     return response.data.data as Order[];
   },
 
-  getOne: async (id: string) => {
-    const response = await api.get(`/orders/${id}`);
+  getOne: async (id: string, viewToken?: string) => {
+    const response = await api.get(`/orders/${id}`, {
+      params: viewToken ? { viewToken } : undefined,
+    });
+    return response.data.data;
+  },
+
+  verifyPayment: async (data: Record<string, string>) => {
+    const response = await api.post("/orders/payment/verify", data);
     return response.data.data;
   },
 };

@@ -18,8 +18,7 @@ export const updateCouponSchema = createCouponSchema.partial();
 export const validateCouponSchema = z.object({
   code: z.string().min(3).max(20).toUpperCase(),
   items: z.array(z.object({
-    productId: String,
-    quantity: Number,
-    price: Number,
-  })).optional(), // Optional if we want to validate just the code existence/expiry
+    productId: z.string().min(1),
+    quantity: z.number().int().positive(),
+  })).min(1, "Cart items are required for validation"),
 });

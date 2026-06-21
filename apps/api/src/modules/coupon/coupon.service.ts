@@ -53,7 +53,7 @@ export const deleteCoupon = async (id: string) => {
   });
 };
 
-export const validateAndCalculateDiscount = async (code: string, items: { productId: string; quantity: number; price: number }[]) => {
+export const validateAndCalculateDiscount = async (code: string, items: { productId: string; quantity: number }[]) => {
   const coupon = await getCouponByCode(code);
 
   if (!coupon) {
@@ -76,7 +76,26 @@ export const validateAndCalculateDiscount = async (code: string, items: { produc
     throw new Error("Coupon usage limit reached");
   }
 
-  let subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const products = await prisma.product.findMany({
+    where: { id: { in: items.map((item) => item.productId) }, isActive: true },
+    select: { id: true, name: true, price: true },
+  });
+  const productById = new Map(products.map((product) => [product.id, product]));
+
+  const pricedItems = items.map((item) => {
+    const product = productById.get(item.productId);
+    if (!product) {
+      throw new Error("Cart contains an unavailable product");
+    }
+
+    return {
+      ...item,
+      price: Number(product.price),
+      productName: product.name,
+    };
+  });
+
+  let subtotal = pricedItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   if (coupon.minOrderAmount && subtotal < Number(coupon.minOrderAmount)) {
     throw new Error(`Minimum order amount of TK. ${coupon.minOrderAmount} required`);
@@ -86,7 +105,7 @@ export const validateAndCalculateDiscount = async (code: string, items: { produc
 
   if (coupon.productId) {
     // Product-specific coupon
-    const item = items.find((i) => i.productId === coupon.productId);
+    const item = pricedItems.find((i) => i.productId === coupon.productId);
     if (!item) {
       const product = await prisma.product.findUnique({ where: { id: coupon.productId } });
       throw new Error(`This coupon is only valid for: ${product?.name || 'a specific product'}`);

@@ -38,7 +38,7 @@ export default function CartSheet() {
   const [couponCode, setCouponCode] = useState("");
   const [validating, setValidating] = useState(false);
 
-  // Sync with API when sheet opens
+  // Sync with API when sheet opens (authenticated users only)
   useEffect(() => {
     if (isOpen && user) {
       loadCart();
@@ -59,6 +59,10 @@ export default function CartSheet() {
 
   const handleUpdateQuantity = async (itemId: string, newQuantity: number) => {
     if (newQuantity < 1) return;
+    if (!user || itemId.startsWith("guest-")) {
+      updateQuantity(itemId, newQuantity);
+      return;
+    }
     try {
       await cartAPI.updateItem(itemId, { quantity: newQuantity });
       updateQuantity(itemId, newQuantity);
@@ -68,6 +72,11 @@ export default function CartSheet() {
   };
 
   const handleRemoveItem = async (itemId: string) => {
+    if (!user || itemId.startsWith("guest-")) {
+      removeItem(itemId);
+      toast.success("Item removed from cart");
+      return;
+    }
     try {
       await cartAPI.removeItem(itemId);
       removeItem(itemId);
@@ -84,7 +93,6 @@ export default function CartSheet() {
       const simplifiedItems = items.map((item) => ({
         productId: item.productId,
         quantity: item.quantity,
-        price: item.product.price,
       }));
       const result = await couponAPI.validate(couponCode, simplifiedItems);
       setAppliedCoupon(result);

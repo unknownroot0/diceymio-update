@@ -202,7 +202,7 @@ export default function ProductsPage() {
                         {(product.thumbnail || (product.images && product.images.length > 0)) ? (
                           <div className="h-10 w-10 shrink-0 overflow-hidden rounded-md border border-default">
                             <img
-                              src={getProductImageUrl(product.thumbnail || product.images[0]) || "/images/product-img.png"}
+                              src={getProductImageUrl(product.thumbnail || product.images?.[0]) || "/images/product-img.png"}
                               alt={product.name}
                               className="h-full w-full object-cover"
                             />

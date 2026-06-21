@@ -130,6 +130,7 @@ model Order {
   notes           String?
   couponId        String?
   coupon          Coupon?        @relation(fields: [couponId], references: [id])
+  viewToken       String?        @unique
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 

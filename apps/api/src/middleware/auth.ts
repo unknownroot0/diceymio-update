@@ -2,21 +2,34 @@ import { Response, NextFunction } from "express";
 import { AuthRequest } from "../types";
 import { verifyToken } from "../utils/jwt";
 import { UnauthorizedError, ForbiddenError } from "../utils/errors";
+import prisma from "../config/database";
+import { getAuthCookieName, readCookie } from "../utils/cookies";
 
-export const authenticate = (req: AuthRequest, _res: Response, next: NextFunction) => {
+export const authenticate = async (req: AuthRequest, _res: Response, next: NextFunction) => {
   try {
     const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    const bearerToken = authHeader?.startsWith("Bearer ") ? authHeader.substring(7) : null;
+    const cookieToken = readCookie(req.headers.cookie, getAuthCookieName());
+    const token = bearerToken || cookieToken;
+
+    if (!token) {
       throw new UnauthorizedError("No token provided");
     }
 
-    const token = authHeader.substring(7);
     const payload = verifyToken(token);
+    const user = await prisma.user.findUnique({
+      where: { id: payload.userId },
+      select: { id: true, email: true, role: true, isActive: true },
+    });
+
+    if (!user || !user.isActive) {
+      throw new UnauthorizedError("Invalid token");
+    }
 
     req.user = {
-      userId: payload.userId,
-      email: payload.email,
-      role: payload.role,
+      userId: user.id,
+      email: user.email,
+      role: user.role,
     };
 
     next();
@@ -24,7 +37,38 @@ export const authenticate = (req: AuthRequest, _res: Response, next: NextFunctio
     if (error instanceof UnauthorizedError) {
       throw error;
     }
-    throw new UnauthorizedError("Invalid token");
+    next(new UnauthorizedError("Invalid token"));
+  }
+};
+
+export const optionalAuthenticate = async (req: AuthRequest, _res: Response, next: NextFunction) => {
+  try {
+    const authHeader = req.headers.authorization;
+    const bearerToken = authHeader?.startsWith("Bearer ") ? authHeader.substring(7) : null;
+    const cookieToken = readCookie(req.headers.cookie, getAuthCookieName());
+    const token = bearerToken || cookieToken;
+
+    if (!token) {
+      return next();
+    }
+
+    const payload = verifyToken(token);
+    const user = await prisma.user.findUnique({
+      where: { id: payload.userId },
+      select: { id: true, email: true, role: true, isActive: true },
+    });
+
+    if (user?.isActive) {
+      req.user = {
+        userId: user.id,
+        email: user.email,
+        role: user.role,
+      };
+    }
+
+    return next();
+  } catch {
+    return next();
   }
 };
 

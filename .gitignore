@@ -10,6 +10,7 @@ package-lock.json
 
 # Production
 /dist
+**/dist
 /build
 .next
 out
@@ -37,6 +38,3 @@ out
 
 # Turbo
 .turbo
-
-# Prisma
-prisma/migrations

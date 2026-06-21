@@ -81,9 +81,14 @@ export const addToCart = async (userId: string, input: AddToCartInput) => {
   });
 
   if (cartItem) {
+    const nextQuantity = cartItem.quantity + input.quantity;
+    if (nextQuantity > product.stock) {
+      throw new BadRequestError("Insufficient stock");
+    }
+
     cartItem = await prisma.cartItem.update({
       where: { id: cartItem.id },
-      data: { quantity: cartItem.quantity + input.quantity },
+      data: { quantity: nextQuantity },
       include: { product: true },
     });
   } else {

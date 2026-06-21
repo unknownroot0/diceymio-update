@@ -1,14 +1,28 @@
+"use client";
+
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import useSWR from "swr";
 import { CircleCheckBig } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { orderAPI } from "@/lib/services";
+import { LoadingSpinner } from "@/components/admin/LoadingSpinner";
 
 export default function OrderConfirmationPage() {
-  // Mock data for now
-  const orderDetails = {
-    fullName: "Zahidul Hossain",
-    mobileNumber: "+8801335566441",
-    fullAddress: "Avenue 12, Block C, Banani, Dhaka 1213",
-    orderId: "#DI00311",
+  const params = useSearchParams();
+  const orderId = params.get("orderId");
+  const viewToken = params.get("viewToken") ?? undefined;
+  const { data: order, isLoading } = useSWR(
+    orderId ? ["order", orderId, viewToken] : null,
+    () => orderAPI.getOne(orderId as string, viewToken)
+  );
+
+  if (orderId && isLoading) return <LoadingSpinner />;
+
+  const addressLines = order?.shippingAddress?.split("\n") || [];
+  const fieldValue = (label: string) => {
+    const line = addressLines.find((item: string) => item.startsWith(`${label}:`));
+    return line ? line.replace(`${label}:`, "").trim() : "-";
   };
 
   return (
@@ -48,7 +62,7 @@ export default function OrderConfirmationPage() {
                   Full Name
                 </span>
                 <span className="text-[#FEF5DECC] text-sm sm:w-2/3">
-                  {orderDetails.fullName}
+                  {fieldValue("Name")}
                 </span>
               </div>
 
@@ -58,7 +72,7 @@ export default function OrderConfirmationPage() {
                   Mobile Number
                 </span>
                 <span className="text-[#FEF5DECC] text-sm sm:w-2/3">
-                  {orderDetails.mobileNumber}
+                  {fieldValue("Phone")}
                 </span>
               </div>
 
@@ -68,7 +82,7 @@ export default function OrderConfirmationPage() {
                   Full Address
                 </span>
                 <span className="text-[#FEF5DECC] text-sm sm:w-2/3 leading-relaxed">
-                  {orderDetails.fullAddress}
+                  {fieldValue("Address")}
                 </span>
               </div>
 
@@ -78,7 +92,7 @@ export default function OrderConfirmationPage() {
                   Order ID
                 </span>
                 <span className="text-[#FEF5DECC] text-sm sm:w-2/3 font-medium">
-                  {orderDetails.orderId}
+                  {order?.orderNumber || "-"}
                 </span>
               </div>
             </div>

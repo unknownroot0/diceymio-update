@@ -1,4 +1,5 @@
 import prisma from "../../config/database";
+import crypto from "crypto";
 import { hashPassword, comparePassword } from "../../utils/password";
 import { generateToken } from "../../utils/jwt";
 import {
@@ -17,7 +18,43 @@ export const signup = async (input: SignupInput) => {
   });
 
   if (existingUser) {
-    throw new ConflictError("Email already in use");
+    const canClaimGuestUser =
+      existingUser.role === "CUSTOMER" &&
+      !existingUser.firstName &&
+      !existingUser.lastName &&
+      !existingUser.emailVerified;
+
+    if (!canClaimGuestUser) {
+      throw new ConflictError("Email already in use");
+    }
+
+    const hashedPassword = await hashPassword(input.password);
+    const user = await prisma.user.update({
+      where: { id: existingUser.id },
+      data: {
+        password: hashedPassword,
+        firstName: input.firstName,
+        lastName: input.lastName,
+        isActive: true,
+      },
+    });
+
+    const token = generateToken(user.id, user.email, user.role as "CUSTOMER" | "ADMIN");
+
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        isActive: user.isActive,
+        emailVerified: user.emailVerified,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      },
+      token,
+    };
   }
 
   // Hash password
@@ -54,6 +91,31 @@ export const signup = async (input: SignupInput) => {
     },
     token,
   };
+};
+
+export const findOrCreateCheckoutUser = async (email: string) => {
+  const normalizedEmail = email.trim().toLowerCase();
+  const existingUser = await prisma.user.findUnique({
+    where: { email: normalizedEmail },
+  });
+
+  if (existingUser) {
+    return existingUser;
+  }
+
+  const password = await hashPassword(crypto.randomBytes(32).toString("hex"));
+  return prisma.user.create({
+    data: {
+      email: normalizedEmail,
+      password,
+      role: "CUSTOMER",
+      emailVerified: false,
+      isActive: true,
+      customer: {
+        create: {},
+      },
+    },
+  });
 };
 
 export const login = async (input: LoginInput) => {

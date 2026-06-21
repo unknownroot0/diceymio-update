@@ -11,6 +11,6 @@ export const createAddressController = asyncHandler(async (req: AuthRequest, res
     throw new BadRequestError(result.error.issues[0].message);
   }
 
-  const address = await createAddress(req.user.userId, result.data);
+  const address = await createAddress(req.user!.userId, result.data);
   sendSuccess(res, 201, address, "Address created successfully");
 });

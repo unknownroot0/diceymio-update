@@ -1,11 +1,15 @@
 import { Router } from "express";
-import { signupController, loginController, getMeController, updateProfileController, changePasswordController } from "./auth.controller";
+import { signupController, loginController, logoutController, getMeController, updateProfileController, changePasswordController } from "./auth.controller";
 import { authenticate } from "../../middleware/auth";
+import { rateLimit } from "../../middleware/rateLimit";
 
 const router = Router();
 
-router.post("/signup", signupController);
-router.post("/login", loginController);
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 25, keyPrefix: "auth" });
+
+router.post("/signup", authLimiter, signupController);
+router.post("/login", authLimiter, loginController);
+router.post("/logout", logoutController);
 
 // Profile routes
 router.get("/me", authenticate, getMeController);

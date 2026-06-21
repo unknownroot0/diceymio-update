@@ -1,6 +1,7 @@
 import { asyncHandler } from "../../middleware/asyncHandler";
 import { sendSuccess } from "../../utils/response";
 import { BadRequestError, ConflictError } from "../../utils/errors";
+import { assertSafeImageUpload } from "../../middleware/upload";
 import { createProductSchema, updateProductSchema } from "./admin-product.validation";
 import {
   listAllProductsAdmin,
@@ -55,6 +56,8 @@ export const uploadProductImageController = asyncHandler(async (req, res) => {
   if (!req.file) {
     throw new BadRequestError("No image file provided");
   }
+
+  await assertSafeImageUpload(req.file);
 
   const imageUrl = `/uploads/products/${req.file.filename}`;
   sendSuccess(res, 201, { imageUrl }, "Image uploaded successfully");

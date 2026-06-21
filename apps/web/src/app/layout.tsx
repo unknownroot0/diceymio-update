@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/sonner";
 import CartSheet from "@/components/cart/CartSheet";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import { AuthProvider } from "@/components/AuthProvider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -72,16 +73,18 @@ export default function RootLayout({
       className={`${inter.variable} ${hindSiliguri.variable} ${phudu.variable}`}
     >
       <head />
-      <body>
+      <body suppressHydrationWarning>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
+          <AuthProvider>
           <Header />
           {children}
           <Footer />
+          </AuthProvider>
           <Toaster />
           <CartSheet />
         </ThemeProvider>

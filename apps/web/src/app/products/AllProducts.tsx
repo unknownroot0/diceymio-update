@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import useSWR from "swr";
 import { FaStar, FaUsers } from "react-icons/fa";
 import { LuClock4 } from "react-icons/lu";
@@ -9,7 +8,6 @@ import { useAuthStore } from "@/store/authStore";
 import { useCartStore } from "@/store/cartStore";
 import { productAPI, cartAPI } from "@/lib/services";
 import { Product } from "@/types";
-import { useRouter } from "next/navigation";
 import { getProductImageUrl } from "@/lib/utils";
 import { useCartSheetStore } from "@/store/cartSheetStore";
 import { toast } from "sonner";
@@ -104,19 +102,31 @@ function ProductCard({ product, themeIndex, onAdd }: { product: Product; themeIn
 }
 
 export function AllProducts() {
-  const router = useRouter();
-  const { user, restoreFromStorage } = useAuthStore();
+  const { user } = useAuthStore();
   const { addItem, updateQuantity } = useCartStore();
   const { onOpen } = useCartSheetStore();
   const { data: products = [], error, isLoading: loading } = useSWR<Product[]>("storefrontProducts", productAPI.getAll);
 
-  useEffect(() => {
-    restoreFromStorage();
-  }, []);
-
   const handleAddToCart = async (product: Product) => {
     if (!user) {
-      router.push("/auth/login");
+      // Guest: add/increment in local persisted cart
+      const { items } = useCartStore.getState();
+      const existingItem = items.find((item) => item.productId === product.id);
+      if (existingItem) {
+        updateQuantity(existingItem.id, existingItem.quantity + 1);
+      } else {
+        addItem({
+          id: `guest-${product.id}`,
+          cartId: "guest",
+          productId: product.id,
+          product,
+          quantity: 1,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        });
+      }
+      onOpen();
+      toast.success("Added to cart!");
       return;
     }
 
@@ -131,18 +141,14 @@ export function AllProducts() {
       } else {
         const response = await cartAPI.addItem({ productId: product.id, quantity: 1 });
 
-        // Normalise response to match frontend CartItem shape.
         const cartItem = (() => {
           if (!response) return response;
-          // If server wraps as { item: ... } or returns cart, try to find the item
           if (Array.isArray(response)) return response[0];
           if (response.item) return response.item;
-          // If response looks like a cart (has items), pick the latest item
           if (response.items && Array.isArray(response.items)) return response.items[response.items.length - 1];
           return response;
         })();
 
-        // Ensure product.price is a number (Prisma Decimal may come as string)
         if (cartItem?.product && typeof cartItem.product.price === "string") {
           cartItem.product = { ...cartItem.product, price: Number(cartItem.product.price) };
         }
@@ -153,7 +159,6 @@ export function AllProducts() {
       onOpen();
       toast.success("Added to cart!");
     } catch (err) {
-      // Surface server error if available for easier debugging
       console.error("Add to cart error:", err);
       const e: any = err;
       const msg = e?.response?.data?.message || e?.response?.data?.error || e?.message || "Failed to add to cart";

@@ -14,8 +14,7 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, token, restoreFromStorage } = useAuthStore();
-  const isAuthenticated = !!token;
+  const { user, isAuthenticated, restoreFromStorage } = useAuthStore();
   const router = useRouter();
 
   // Sidebar states matching reference project
@@ -25,8 +24,7 @@ export default function DashboardLayout({
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
-    restoreFromStorage();
-    setIsHydrated(true);
+    restoreFromStorage().finally(() => setIsHydrated(true));
   }, [restoreFromStorage]);
 
   useEffect(() => {

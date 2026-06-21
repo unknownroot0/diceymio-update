@@ -9,12 +9,8 @@ import useSWR from "swr";
 import { HeroSlider } from "@/components/home/HeroSlider";
 
 export default function Home() {
-  const { user, restoreFromStorage } = useAuthStore();
+  const { user } = useAuthStore();
   const { setItems } = useCartStore();
-
-  useEffect(() => {
-    restoreFromStorage();
-  }, [restoreFromStorage]);
 
   const { data: cartData, error } = useSWR(
     user ? "storefrontCart" : null,

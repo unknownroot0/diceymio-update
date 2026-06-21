@@ -47,18 +47,10 @@ export const deleteCouponController = asyncHandler(async (req: Request, res: Res
 });
 
 export const validateCouponController = asyncHandler(async (req: Request, res: Response) => {
-  const { code, items } = req.body;
-  
-  if (!code) {
-    return sendError(res, 400, "Coupon code is required");
-  }
-
-  if (!items || !Array.isArray(items) || items.length === 0) {
-    return sendError(res, 400, "Cart items are required for validation");
-  }
+  const { code, items } = validateCouponSchema.parse(req.body);
 
   try {
-    const result = await CouponService.validateAndCalculateDiscount(code as string, items);
+    const result = await CouponService.validateAndCalculateDiscount(code, items);
     sendSuccess(res, 200, result, "Coupon validated successfully");
   } catch (error: any) {
     sendError(res, 400, error.message || "Failed to validate coupon");

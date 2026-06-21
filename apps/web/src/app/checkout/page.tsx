@@ -1,5 +1,6 @@
 "use client";
 
+import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,11 +19,11 @@ import CheckoutService from "@/lib/checkoutService";
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { user, restoreFromStorage } = useAuthStore();
-  const { items, setItems, updateQuantity, removeItem, getSubtotal, getDiscount, getTotal } = useCartStore();
+  const { user } = useAuthStore();
+  const { items, setItems, updateQuantity, removeItem, getSubtotal, getDiscount, getTotal, appliedCoupon } = useCartStore();
 
-  const [shippingZone, setShippingZone] = useState("inside");
-  const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [shippingZone, setShippingZone] = useState<"inside" | "sub" | "outside">("inside");
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "online">("cod");
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -33,12 +34,7 @@ export default function CheckoutPage() {
   const [fullAddress, setFullAddress] = useState("");
   const [notes, setNotes] = useState("");
 
-  // Restore user session initially
-  useEffect(() => {
-    restoreFromStorage();
-  }, []);
-
-  // Sync cart data if user is authenticated
+  // Sync cart from API for authenticated users; guests use persisted local cart
   useEffect(() => {
     const loadCart = async () => {
       try {
@@ -54,44 +50,55 @@ export default function CheckoutPage() {
     if (user) {
       loadCart();
     } else {
-      // Grace period for session lookup, then redirect if unauthorized
-      const timeoutId = setTimeout(() => {
-        if (!useAuthStore.getState().user) {
-          setIsLoading(false);
-          router.push("/auth/login");
-        }
-      }, 800);
-      return () => clearTimeout(timeoutId);
+      setIsLoading(false);
     }
-  }, [user, router, setItems]);
+  }, [user, setItems]);
 
   if (isLoading) return <LoadingSpinner />;
 
-  const handlePlaceOrder = async () => {
+  const handlePlaceOrder = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
     if (items.length === 0) {
       toast.error("Cart is empty");
       return;
     }
 
+    if (!fullName.trim() || !phone.trim() || !fullAddress.trim()) {
+      toast.error("Please fill in your billing information");
+      return;
+    }
+
+    if (!user && !email.trim()) {
+      toast.error("Please enter your email so we can link this order to your account");
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      const { order, redirectUrl } = await CheckoutService.placeOrder({
+      const guestItems = !user
+        ? items.map((i) => ({ productId: i.productId, quantity: i.quantity }))
+        : undefined;
+
+      const { redirectUrl } = await CheckoutService.placeOrder({
         fullName,
         phone,
         fullAddress,
         notes,
         paymentMethod,
-        amount: finalTotal,
+        shippingZone,
+        couponCode: appliedCoupon?.code,
         email,
+        items: guestItems,
       });
 
       if (paymentMethod === "cod") {
         toast.success("Order placed successfully (COD)");
+        setItems([]);
         router.push(redirectUrl);
         return;
       }
 
-      // Online payment: redirect to simulated SSLCommerz flow page
       router.push(redirectUrl);
     } catch (err: any) {
       console.error(err);
@@ -130,7 +137,7 @@ export default function CheckoutPage() {
           </h1>
         </div>
 
-        <form className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-10 lg:gap-16">
+        <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-10 lg:gap-16">
           {/* Left Column: Forms */}
           <div className="space-y-10">
             {/* Billing Information Form */}
@@ -174,10 +181,11 @@ export default function CheckoutPage() {
                       <Mail className="w-4 h-4" />
                     </div>
                     <Input
-                      placeholder="Email (Optional)"
+                      placeholder={user ? "Email (Optional)" : "Email* (to track your order)"}
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
+                      required={!user}
                       className="w-full bg-[#202722]/80 border-[#38433C] text-white placeholder:text-gray-500 pl-11 h-12 rounded-xl focus:border-[#EAEA4C]/50 transition-colors"
                     />
                   </div>
@@ -415,7 +423,7 @@ export default function CheckoutPage() {
                   Place Order {paymentMethod === "cod" ? "(COD)" : "(Online)"}
                 </Button>
               </Link> */}
-              <Button type="submit" onClick={()=> handlePlaceOrder()} className={`w-full mt-8 bg-[#EAEA4C] hover:bg-[#dcdc3c] text-black font-bold uppercase tracking-wider rounded-xl py-6 h-auto text-sm transition-all active:scale-95 cursor-pointer ${isSubmitting ? "cursor-not-allowed opacity-70" : ""}`} disabled={isSubmitting}>
+              <Button type="submit" className={`w-full mt-8 bg-[#EAEA4C] hover:bg-[#dcdc3c] text-black font-bold uppercase tracking-wider rounded-xl py-6 h-auto text-sm transition-all active:scale-95 cursor-pointer ${isSubmitting ? "cursor-not-allowed opacity-70" : ""}`} disabled={isSubmitting}>
                 Place Order {paymentMethod === "cod" ? "(COD)" : "(Online)"}
               </Button>
             </div>

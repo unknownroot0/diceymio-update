@@ -1,11 +1,16 @@
 import { Router } from "express";
 import { authenticate, authorizeAdmin } from "../../middleware/auth";
 import * as CouponController from "./coupon.controller";
+import { rateLimit } from "../../middleware/rateLimit";
 
 const router = Router();
 
 // Public validation
-router.post("/validate", CouponController.validateCouponController);
+router.post(
+  "/validate",
+  rateLimit({ windowMs: 15 * 60 * 1000, max: 60, keyPrefix: "coupon" }),
+  CouponController.validateCouponController
+);
 
 // Admin-only CRUD
 router.post("/", authenticate, authorizeAdmin, CouponController.createCouponController);

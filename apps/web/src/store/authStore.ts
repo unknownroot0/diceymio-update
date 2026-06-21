@@ -1,26 +1,28 @@
 import { create } from "zustand";
-import { AuthResponse, User } from "../types";
+import { authAPI } from "../lib/services";
+import { User } from "../types";
 
 interface AuthStore {
   user: User | null;
-  token: string | null;
+  isAuthenticated: boolean;
   isLoading: boolean;
   error: string | null;
+  _restored: boolean;
   setUser: (user: User | null) => void;
-  setToken: (token: string) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
   setLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
-  restoreFromStorage: () => void;
+  restoreFromStorage: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthStore>((set) => ({
+export const useAuthStore = create<AuthStore>((set, get) => ({
   user: null,
-  token: null,
+  isAuthenticated: false,
   isLoading: false,
   error: null,
+  _restored: false,
   setUser: (user) => {
-    set({ user });
+    set({ user, isAuthenticated: !!user });
     if (typeof window !== "undefined") {
       if (user) {
         localStorage.setItem("user", JSON.stringify(user));
@@ -29,14 +31,9 @@ export const useAuthStore = create<AuthStore>((set) => ({
       }
     }
   },
-  setToken: (token) => {
-    set({ token });
-    if (typeof window !== "undefined") {
-      localStorage.setItem("token", token);
-    }
-  },
-  logout: () => {
-    set({ user: null, token: null });
+  logout: async () => {
+    await authAPI.logout().catch(() => undefined);
+    set({ user: null, isAuthenticated: false, _restored: false });
     if (typeof window !== "undefined") {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
@@ -44,13 +41,37 @@ export const useAuthStore = create<AuthStore>((set) => ({
   },
   setLoading: (loading) => set({ isLoading: loading }),
   setError: (error) => set({ error }),
-  restoreFromStorage: () => {
-    if (typeof window !== "undefined") {
-      const token = localStorage.getItem("token");
-      const user = localStorage.getItem("user");
-      if (token && user) {
-        set({ token, user: JSON.parse(user) });
-      }
+  restoreFromStorage: async () => {
+    // Only run once per session
+    if (get()._restored) return;
+    set({ _restored: true });
+
+    if (typeof window === "undefined") return;
+
+    const stored = localStorage.getItem("user");
+
+    // No stored user → definitely a guest, skip the network call entirely
+    if (!stored) return;
+
+    // Optimistically restore from localStorage while we verify with the server
+    try {
+      set({ user: JSON.parse(stored), isAuthenticated: true });
+    } catch {
+      localStorage.removeItem("user");
+      return;
+    }
+
+    // Validate the session cookie is still valid
+    try {
+      const user = await authAPI.getMe();
+      set({ user, isAuthenticated: true });
+      localStorage.setItem("user", JSON.stringify(user));
+      localStorage.removeItem("token");
+    } catch {
+      // Session expired / invalid — clear everything
+      set({ user: null, isAuthenticated: false });
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
     }
   },
 }));

@@ -13,7 +13,7 @@ import useSWR from "swr";
 
 export default function OrdersPage() {
   const router = useRouter();
-  const { user, restoreFromStorage } = useAuthStore();
+  const { user } = useAuthStore();
   const {
     data: orders = [],
     error,
@@ -22,7 +22,6 @@ export default function OrdersPage() {
   const [authLoading, setAuthLoading] = useState(true);
 
   useEffect(() => {
-    restoreFromStorage();
     setAuthLoading(false);
   }, []);
 

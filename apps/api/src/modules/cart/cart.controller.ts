@@ -11,7 +11,7 @@ import {
 } from "./cart.service";
 
 export const getCartController = asyncHandler(async (req: AuthRequest, res) => {
-  const cart = await getCart(req.user.userId);
+  const cart = await getCart(req.user!.userId);
   sendSuccess(res, 200, cart, "Cart retrieved successfully");
 });
 
@@ -22,7 +22,7 @@ export const addToCartController = asyncHandler(async (req: AuthRequest, res) =>
     throw new BadRequestError(result.error.issues[0].message);
   }
 
-  const cartItem = await addToCart(req.user.userId, result.data);
+  const cartItem = await addToCart(req.user!.userId, result.data);
   sendSuccess(res, 201, cartItem, "Item added to cart successfully");
 });
 
@@ -34,7 +34,7 @@ export const updateCartItemController = asyncHandler(async (req: AuthRequest, re
   }
 
   const cartItem = await updateCartItem(
-    req.user.userId,
+    req.user!.userId,
     req.params.id as string,
     result.data
   );
@@ -42,6 +42,6 @@ export const updateCartItemController = asyncHandler(async (req: AuthRequest, re
 });
 
 export const removeFromCartController = asyncHandler(async (req: AuthRequest, res) => {
-  await removeFromCart(req.user.userId, req.params.id);
+  await removeFromCart(req.user!.userId, req.params.id as string);
   sendSuccess(res, 204, null, "Item removed from cart successfully");
 });

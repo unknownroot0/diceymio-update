@@ -8,7 +8,8 @@ import Link from "next/link";
 import { Mail, Lock, Eye, EyeOff, User, Info } from "lucide-react";
 
 import { useAuthStore } from "@/store/authStore";
-import { authAPI } from "@/lib/services";
+import { useCartStore } from "@/store/cartStore";
+import { authAPI, cartAPI } from "@/lib/services";
 import { signupSchema, type SignupFormData } from "@/lib/validations/auth";
 import { Input } from "@/components/ui/input";
 import {
@@ -29,7 +30,8 @@ import { toast } from "sonner";
 
 export function SignupForm() {
   const router = useRouter();
-  const { setUser, setToken } = useAuthStore();
+  const { setUser } = useAuthStore();
+  const { items: guestItems, clearCart, setItems } = useCartStore();
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -57,7 +59,17 @@ export function SignupForm() {
 
       const response = await authAPI.signup(signupData);
       setUser(response.user);
-      setToken(response.token);
+
+      // Merge any guest cart items to the newly created account
+      if (guestItems.length > 0) {
+        const mergePromises = guestItems.map((item) =>
+          cartAPI.addItem({ productId: item.productId, quantity: item.quantity }).catch(() => null)
+        );
+        await Promise.all(mergePromises);
+        const serverCart = await cartAPI.getCart().catch(() => null);
+        if (serverCart) setItems(serverCart.items);
+        else clearCart();
+      }
 
       toast.success("Account created successfully!");
       router.push("/dashboard");

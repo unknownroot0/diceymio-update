@@ -18,19 +18,20 @@ function toEmbedUrl(url?: string) {
   if (!url) return null;
   try {
     const u = new URL(url);
-    // YouTube watch URLs -> embed
-    if (u.hostname.includes("youtube.com") || u.hostname.includes("www.youtube.com")) {
+    const host = u.hostname.replace(/^www\./, "");
+
+    if (host === "youtube.com") {
       const v = u.searchParams.get("v");
       if (v) return `https://www.youtube.com/embed/${v}`;
-      // handle youtu.be in path
+      if (u.pathname.startsWith("/embed/")) return `https://www.youtube.com${u.pathname}`;
     }
-    if (u.hostname === "youtu.be") {
+
+    if (host === "youtu.be") {
       const id = u.pathname.slice(1);
       if (id) return `https://www.youtube.com/embed/${id}`;
     }
-    // If already embed or other provider, return as-is for iframe src
-    if (url.includes("embed")) return url;
-    return url;
+
+    return null;
   } catch (err) {
     return null;
   }
@@ -52,23 +53,18 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [showModal, setShowModal] = useState(false);
   const [quantity, setQuantity] = useState(1);
-  const { user, restoreFromStorage } = useAuthStore();
+  const { user } = useAuthStore();
   const { addItem, updateQuantity } = useCartStore();
   const { onOpen } = useCartSheetStore();
   const embedUrl = useMemo(() => toEmbedUrl(product?.howToPlayUrl), [product?.howToPlayUrl]);
   const desc = useMemo(() => shortDescription(product?.description), [product?.description]);
 
-  useEffect(() => {
-    // restore auth from storage so `user` is available for button handlers
-    restoreFromStorage();
-  }, [id, restoreFromStorage]);
-
   if (isLoading) return <LoadingSpinner />;
   if (!product) return <div className="p-8">Product not found.</div>;
 
-  const imageUrl = product.thumbnail ? getProductImageUrl(product.thumbnail) : "/images/goyendagiri.png";
+  const imageUrl = (product.thumbnail ? getProductImageUrl(product.thumbnail) : "/images/goyendagiri.png") || "/images/goyendagiri.png";
   const gallery = (product.images && product.images.length > 0) ? product.images : (product.thumbnail ? [product.thumbnail] : []);
-  const mainImage = gallery.length > 0 ? getProductImageUrl(gallery[selectedIndex]) : imageUrl;
+  const mainImage = (gallery.length > 0 ? getProductImageUrl(gallery[selectedIndex]) : imageUrl) || "/images/goyendagiri.png";
 
   return (
     <main>
@@ -119,7 +115,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                         onClick={() => setSelectedIndex(i)}
                         className={`lg:size-23 size-16 rounded-md overflow-hidden border ${i === selectedIndex ? "border-[#EAEA4C]" : "border-[#FFFFFF33]"}`}
                       >
-                        <img src={getProductImageUrl(img)} alt={`${product.name}-${i}`} className="w-full h-full object-contain" />
+                        <img src={getProductImageUrl(img) || "/images/goyendagiri.png"} alt={`${product.name}-${i}`} className="w-full h-full object-contain" />
                       </button>
                     ))
                   )}
@@ -214,28 +210,35 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                   <button
                     className="lg:px-8 md:px-6 px-5 h-11 bg-[#69E5BB] text-[#12100A] text-sm border-2 border-b-4 border-[#008C5C] rounded-lg font-semibold transition-all active:scale-95 cursor-pointer flex items-center gap-2 uppercase font-phudu"
                     onClick={async () => {
-                      if (!user) {
-                        // not logged in
-                        window.location.href = "/auth/login";
-                        return;
-                      }
-
-                      try {
-                        const response = await cartAPI.addItem({ productId: product.id, quantity });
-                        // normalize
-                        const cartItem = response?.item || (Array.isArray(response) ? response[0] : response);
-                        if (cartItem?.product && typeof cartItem.product.price === "string") {
-                          cartItem.product = { ...cartItem.product, price: Number(cartItem.product.price) };
+                      if (user) {
+                        try {
+                          const response = await cartAPI.addItem({ productId: product.id, quantity });
+                          const cartItem = response?.item || (Array.isArray(response) ? response[0] : response);
+                          if (cartItem?.product && typeof cartItem.product.price === "string") {
+                            cartItem.product = { ...cartItem.product, price: Number(cartItem.product.price) };
+                          }
+                          addItem(cartItem);
+                        } catch (err) {
+                          console.error("Add to cart error:", err);
+                          const e: any = err;
+                          const msg = e?.response?.data?.message || e?.response?.data?.error || e?.message || "Failed to add to cart";
+                          toast.error(msg);
+                          return;
                         }
-                        addItem(cartItem);
-                        onOpen();
-                        toast.success("Added to cart!");
-                      } catch (err) {
-                        console.error("Add to cart error:", err);
-                        const e: any = err;
-                        const msg = e?.response?.data?.message || e?.response?.data?.error || e?.message || "Failed to add to cart";
-                        toast.error(msg);
+                      } else {
+                        const guestItem = {
+                          id: `guest-${product.id}`,
+                          cartId: "guest",
+                          productId: product.id,
+                          product,
+                          quantity,
+                          createdAt: new Date().toISOString(),
+                          updatedAt: new Date().toISOString(),
+                        };
+                        addItem(guestItem);
                       }
+                      onOpen();
+                      toast.success("Added to cart!");
                     }}
                   >
                     <span>
@@ -248,25 +251,34 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                   <button
                     className="lg:px-8 md:px-6 px-5 h-11 bg-[#EAEA4C] text-[#12100A] text-sm border-2 border-b-4 border-[#8D8D10] rounded-lg font-semibold transition-all active:scale-95 cursor-pointer flex items-center gap-2 uppercase font-phudu"
                     onClick={async () => {
-                      if (!user) {
-                        window.location.href = "/auth/login";
-                        return;
-                      }
-                      try {
-                        const response = await cartAPI.addItem({ productId: product.id, quantity });
-                        const cartItem = response?.item || (Array.isArray(response) ? response[0] : response);
-                        if (cartItem?.product && typeof cartItem.product.price === "string") {
-                          cartItem.product = { ...cartItem.product, price: Number(cartItem.product.price) };
+                      if (user) {
+                        try {
+                          const response = await cartAPI.addItem({ productId: product.id, quantity });
+                          const cartItem = response?.item || (Array.isArray(response) ? response[0] : response);
+                          if (cartItem?.product && typeof cartItem.product.price === "string") {
+                            cartItem.product = { ...cartItem.product, price: Number(cartItem.product.price) };
+                          }
+                          addItem(cartItem);
+                        } catch (err) {
+                          console.error("Buy now error:", err);
+                          const e: any = err;
+                          const msg = e?.response?.data?.message || e?.response?.data?.error || e?.message || "Failed to process purchase";
+                          toast.error(msg);
+                          return;
                         }
-                        addItem(cartItem);
-                        // go to checkout/cart page
-                        window.location.href = "/checkout";
-                      } catch (err) {
-                        console.error("Buy now error:", err);
-                        const e: any = err;
-                        const msg = e?.response?.data?.message || e?.response?.data?.error || e?.message || "Failed to process purchase";
-                        toast.error(msg);
+                      } else {
+                        const guestItem = {
+                          id: `guest-${product.id}`,
+                          cartId: "guest",
+                          productId: product.id,
+                          product,
+                          quantity,
+                          createdAt: new Date().toISOString(),
+                          updatedAt: new Date().toISOString(),
+                        };
+                        addItem(guestItem);
                       }
+                      window.location.href = "/checkout";
                     }}
                   >
                     <span>
@@ -324,7 +336,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                 <div className="mt-2">
                   {embedUrl ? (
                     <div className="aspect-video">
-                      <iframe src={embedUrl} title="How to Play" className="w-full h-full rounded-md" allowFullScreen />
+                      <iframe src={embedUrl} title="How to Play" className="w-full h-full rounded-md" sandbox="allow-scripts allow-same-origin allow-presentation" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
                     </div>
                   ) : (
                     <div className="aspect-video bg-[#e9e9e9] rounded-md flex items-center justify-center text-sm text-muted">No video available</div>
@@ -383,7 +395,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                 <div className="mt-2">
                   {embedUrl ? (
                     <div className="aspect-video">
-                      <iframe src={embedUrl} title="How to Play" className="w-full h-full rounded-md" allowFullScreen />
+                      <iframe src={embedUrl} title="How to Play" className="w-full h-full rounded-md" sandbox="allow-scripts allow-same-origin allow-presentation" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
                     </div>
                   ) : (
                     <div className="aspect-video bg-[#1b1810] rounded-md flex items-center justify-center text-sm text-[#FEF5DE99]">No video available</div>
