@@ -83,6 +83,13 @@ export const orderAPI = {
   },
 };
 
+export const addressAPI = {
+  create: async (data: { street: string; city?: string; zipCode?: string; country?: string }) => {
+    const response = await api.post("/addresses", data);
+    return response.data.data;
+  },
+};
+
 export const couponAPI = {
   getAll: async () => {
     const response = await api.get("/coupons");

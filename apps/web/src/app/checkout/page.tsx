@@ -23,6 +23,14 @@ export default function CheckoutPage() {
   const [shippingZone, setShippingZone] = useState("inside");
   const [paymentMethod, setPaymentMethod] = useState("cod");
   const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Billing form state
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [fullAddress, setFullAddress] = useState("");
+  const [notes, setNotes] = useState("");
 
   // Restore user session initially
   useEffect(() => {
@@ -58,7 +66,45 @@ export default function CheckoutPage() {
 
   if (isLoading) return <LoadingSpinner />;
 
-  const shippingCost = shippingZone === "inside" ? 90 : 130;
+  const handlePlaceOrder = async () => {
+    if (items.length === 0) {
+      toast.error("Cart is empty");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      // create address (we store full address in `street` field)
+      const addr = await (await import("@/lib/services")).addressAPI.create({
+        street: `${fullName} | ${fullAddress} | ${phone}`,
+        city: "",
+        zipCode: "",
+      });
+
+      // create order with shippingAddressId
+      const order = await (await import("@/lib/services")).orderAPI.create({
+        shippingAddressId: addr.id,
+        notes,
+      });
+
+      if (paymentMethod === "cod") {
+        toast.success("Order placed successfully (COD)");
+        router.push("/order-confirmation");
+        return;
+      }
+
+      // Online payment: redirect to simulated SSLCommerz flow page
+      router.push(`/payment/sslcommerz?orderId=${order.id}`);
+    } catch (err: any) {
+      console.error(err);
+      const msg = err?.response?.data?.error || err?.message || "Failed to place order";
+      toast.error(msg);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const shippingCost = shippingZone === "inside" ? 70 : shippingZone === "sub" ? 110 : 130;
   const subtotal = getSubtotal();
   const discount = getDiscount();
   const rawTotal = getTotal();
@@ -77,7 +123,7 @@ export default function CheckoutPage() {
         {/* Header */}
         <div className="flex items-center gap-4 mb-10">
           <Link href="/products">
-            <button className="bg-[#EAEA4C] hover:bg-[#dcdc3c] text-black w-10 h-10 rounded-xl flex items-center justify-center transition-colors">
+            <button className="bg-[#EAEA4C] hover:bg-[#dcdc3c] text-black w-10 h-10 rounded-xl flex items-center justify-center cursor-pointer active:scale-95 transition-all">
               <ArrowLeft className="w-5 h-5" />
             </button>
           </Link>
@@ -86,7 +132,7 @@ export default function CheckoutPage() {
           </h1>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-10 lg:gap-16">
+        <form className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-10 lg:gap-16">
           {/* Left Column: Forms */}
           <div className="space-y-10">
             {/* Billing Information Form */}
@@ -102,6 +148,9 @@ export default function CheckoutPage() {
                   </div>
                   <Input
                     placeholder="Full name"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    required
                     className="w-full bg-[#202722]/80 border-[#38433C] text-white placeholder:text-gray-500 pl-11 h-12 rounded-xl focus:border-[#EAEA4C]/50 transition-colors"
                   />
                 </div>
@@ -114,6 +163,9 @@ export default function CheckoutPage() {
                     </div>
                     <Input
                       placeholder="Phone Number* (11 digits)"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      required
                       className="w-full bg-[#202722]/80 border-[#38433C] text-white placeholder:text-gray-500 pl-11 h-12 rounded-xl focus:border-[#EAEA4C]/50 transition-colors"
                     />
                   </div>
@@ -126,6 +178,8 @@ export default function CheckoutPage() {
                     <Input
                       placeholder="Email (Optional)"
                       type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
                       className="w-full bg-[#202722]/80 border-[#38433C] text-white placeholder:text-gray-500 pl-11 h-12 rounded-xl focus:border-[#EAEA4C]/50 transition-colors"
                     />
                   </div>
@@ -138,6 +192,9 @@ export default function CheckoutPage() {
                   </div>
                   <Textarea
                     placeholder="Full Address (House, Road, Area, Village, etc.)"
+                    value={fullAddress}
+                    onChange={(e) => setFullAddress(e.target.value)}
+                    required
                     className="w-full bg-[#202722]/80 border-[#38433C] text-white placeholder:text-gray-500 pl-11 pt-3 min-h-[100px] rounded-xl focus:border-[#EAEA4C]/50 transition-colors resize-none"
                   />
                 </div>
@@ -160,7 +217,7 @@ export default function CheckoutPage() {
                       Inside Dhaka City
                     </span>
                   </div>
-                  <span className="text-gray-300 text-sm">Tk. 90</span>
+                  <span className="text-gray-300 text-sm">Tk. 70</span>
                   <input
                     type="radio"
                     className="hidden"
@@ -182,7 +239,7 @@ export default function CheckoutPage() {
                       <Info className="w-3 h-3 text-gray-500" />
                     </span>
                   </div>
-                  <span className="text-gray-300 text-sm">Tk. 130</span>
+                  <span className="text-gray-300 text-sm">Tk. 110</span>
                   <input
                     type="radio"
                     className="hidden"
@@ -355,14 +412,17 @@ export default function CheckoutPage() {
               </div>
 
               {/* Submit Button */}
-              <Link href="/order-confirmation" className="block w-full mt-8">
+              {/* <Link href="/order-confirmation" className="block w-full mt-8">
                 <Button className="w-full bg-[#EAEA4C] hover:bg-[#dcdc3c] text-black font-bold uppercase tracking-wider rounded-xl py-6 h-auto text-sm transition-transform active:scale-95">
                   Place Order {paymentMethod === "cod" ? "(COD)" : "(Online)"}
                 </Button>
-              </Link>
+              </Link> */}
+              <Button type="submit" onClick={()=> handlePlaceOrder()} className={`w-full mt-8 bg-[#EAEA4C] hover:bg-[#dcdc3c] text-black font-bold uppercase tracking-wider rounded-xl py-6 h-auto text-sm transition-all active:scale-95 cursor-pointer ${isSubmitting ? "cursor-not-allowed opacity-70" : ""}`} disabled={isSubmitting}>
+                Place Order {paymentMethod === "cod" ? "(COD)" : "(Online)"}
+              </Button>
             </div>
           </div>
-        </div>
+        </form>
       </div>
     </div>
   );
