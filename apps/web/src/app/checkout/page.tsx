@@ -18,7 +18,7 @@ import { LoadingSpinner } from "@/components/admin/LoadingSpinner";
 export default function CheckoutPage() {
   const router = useRouter();
   const { user, restoreFromStorage } = useAuthStore();
-  const { items, setItems, getSubtotal, getDiscount, getTotal } = useCartStore();
+  const { items, setItems, updateQuantity, removeItem, getSubtotal, getDiscount, getTotal } = useCartStore();
 
   const [shippingZone, setShippingZone] = useState("inside");
   const [paymentMethod, setPaymentMethod] = useState("cod");
@@ -65,7 +65,7 @@ export default function CheckoutPage() {
   const finalTotal = rawTotal + (items.length > 0 ? shippingCost : 0);
 
   return (
-    <div className="relative min-h-svh w-full text-white pb-20">
+    <div className="relative min-h-svh w-full text-white py-28">
       {/* Background Image */}
       <div
         className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat bg-[#0B1C13]"
@@ -73,7 +73,7 @@ export default function CheckoutPage() {
       />
 
       {/* Content */}
-      <div className="relative z-10 max-w-7xl mx-auto px-6 pt-12 md:pt-20">
+      <div className="relative z-10 max-w-7xl mx-auto px-6">
         {/* Header */}
         <div className="flex items-center gap-4 mb-10">
           <Link href="/products">
@@ -274,7 +274,7 @@ export default function CheckoutPage() {
                   <p className="text-gray-400 text-sm">Your cart is empty.</p>
                 ) : (
                   items.map((item) => (
-                    <div key={item.id} className="flex justify-between items-start">
+                    <div key={item.id} className="flex justify-between items-start flex-wrap gap-4">
                       <div className="flex gap-4">
                         <div className="w-16 h-16 rounded-xl bg-[#202722] border border-[#38433C] overflow-hidden shrink-0 relative">
                           {(() => {
@@ -290,9 +290,33 @@ export default function CheckoutPage() {
                         </div>
                         <div className="space-y-1 pt-1">
                           <h3 className="font-bold text-gray-200 line-clamp-1">{item.product.name}</h3>
-                          <p className="text-sm text-gray-400">
-                            Qty: {item.quantity} × TK. {item.product.price.toLocaleString()}
-                          </p>
+                          <div className="flex items-center gap-3">
+                            <div className="flex items-center bg-[#0F1512] rounded-full p-1">
+                              <button
+                                onClick={() => {
+                                  const newQ = item.quantity - 1;
+                                  if (newQ <= 0) {
+                                    removeItem(item.id);
+                                  } else {
+                                    updateQuantity(item.id, newQ);
+                                  }
+                                }}
+                                className="w-7 h-7 flex items-center justify-center rounded-full bg-[#2B352E] text-sm"
+                                aria-label="Decrease quantity"
+                              >
+                                -
+                              </button>
+                              <span className="px-3 text-sm">{item.quantity}</span>
+                              <button
+                                onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                className="w-7 h-7 flex items-center justify-center rounded-full bg-[#2B352E] text-sm"
+                                aria-label="Increase quantity"
+                              >
+                                +
+                              </button>
+                            </div>
+                            <span className="text-sm text-gray-400">× TK. {item.product.price.toLocaleString()}</span>
+                          </div>
                         </div>
                       </div>
                       <div className="font-bold text-[#EAEA4C] pt-1">
