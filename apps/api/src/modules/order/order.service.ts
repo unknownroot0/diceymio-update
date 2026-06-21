@@ -13,6 +13,7 @@ import {
 } from "./order.validation";
 import { validateAndCalculateDiscount } from "../coupon/coupon.service";
 import { findOrCreateCheckoutUser } from "../auth/auth.service";
+import { env } from "../../utils/env";
 
 const SHIPPING_COST_BY_ZONE: Record<CheckoutOrderInput["shippingZone"], number> = {
   inside: 70,
@@ -335,10 +336,7 @@ const callSslcommerzValidationApi = async (valId: string): Promise<SslcommerzVal
     return { ok: false, reason: "SSLCommerz credentials are not configured" };
   }
 
-  const isLive = process.env.NODE_ENV === "production" && process.env.SSLCOMMERZ_LIVE === "true";
-  const baseUrl = isLive
-    ? "https://securepay.sslcommerz.com/validator/api/validationserverAPI.php"
-    : (process.env.SSLCOMMERZ_VALIDATION_URL || "https://sandbox.sslcommerz.com/validator/api/validationserverAPI.php");
+  const baseUrl = env.SSLCOMMERZ_VALIDATION_URL;
 
   const url = new URL(baseUrl);
   url.searchParams.set("val_id", valId);
