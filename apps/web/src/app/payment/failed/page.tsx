@@ -2,16 +2,19 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import useSWR from "swr";
-import { XCircle } from "lucide-react";
+import { Loader2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { orderAPI } from "@/lib/services";
 import { LoadingSpinner } from "@/components/admin/LoadingSpinner";
+import { toast } from "sonner";
 
 export default function PaymentFailedPage() {
   const params = useSearchParams();
   const orderId = params.get("orderId");
   const viewToken = params.get("viewToken") ?? undefined;
+  const [isRetrying, setIsRetrying] = useState(false);
   const { data: order, isLoading } = useSWR(
     orderId ? ["order", orderId, viewToken] : null,
     () => orderAPI.getOne(orderId as string, viewToken)
@@ -23,6 +26,23 @@ export default function PaymentFailedPage() {
   const fieldValue = (label: string) => {
     const line = addressLines.find((item: string) => item.startsWith(`${label}:`));
     return line ? line.replace(`${label}:`, "").trim() : "-";
+  };
+
+  const handleRetryPayment = async () => {
+    if (!orderId || isRetrying) return;
+
+    setIsRetrying(true);
+    try {
+      const result = await orderAPI.retryPayment(orderId, { viewToken });
+      if (!result?.redirectUrl) {
+        throw new Error("Payment gateway did not return a redirect URL");
+      }
+      window.location.assign(result.redirectUrl);
+    } catch (err: any) {
+      const message = err?.response?.data?.error || err?.message || "Unable to retry payment";
+      toast.error(message);
+      setIsRetrying(false);
+    }
   };
 
   return (
@@ -85,11 +105,21 @@ export default function PaymentFailedPage() {
 
         {/* Actions: Retry / Continue */}
         <div className="flex gap-4 w-full max-w-sm">
-          <Link href={`/checkout${orderId ? `?orderId=${orderId}` : ""}`}>
-            <Button className="flex-1 bg-[#FF6B6B] hover:bg-[#e85b5b] text-[#12100A] text-base font-semibold uppercase rounded-lg px-6 py-3 h-auto border border-b-[3px] border-[#B23A3A] transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer">
-              Retry Payment
-            </Button>
-          </Link>
+          <Button
+            type="button"
+            onClick={handleRetryPayment}
+            disabled={!orderId || isRetrying}
+            className="flex-1 bg-[#FF6B6B] hover:bg-[#e85b5b] text-[#12100A] text-base font-semibold uppercase rounded-lg px-6 py-3 h-auto border border-b-[3px] border-[#B23A3A] transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            {isRetrying ? (
+              <span className="inline-flex items-center gap-2">
+                <Loader2 className="size-4 animate-spin" />
+                Retrying
+              </span>
+            ) : (
+              "Retry Payment"
+            )}
+          </Button>
           <Link href="/products">
             <Button className="flex-1 bg-[#69E5BB] hover:bg-[#50d0a6] text-[#12100A] text-base font-semibold uppercase rounded-lg px-6 py-3 h-auto border border-b-[3px] border-[#008C5C] transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer">
               Continue Shopping

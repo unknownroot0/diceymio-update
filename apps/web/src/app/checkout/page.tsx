@@ -20,7 +20,7 @@ import CheckoutService from "@/lib/checkoutService";
 export default function CheckoutPage() {
   const router = useRouter();
   const { user } = useAuthStore();
-  const { items, setItems, updateQuantity, removeItem, getSubtotal, getDiscount, getTotal, appliedCoupon } = useCartStore();
+  const { items, setItems, updateQuantity, removeItem, clearCart, getSubtotal, getDiscount, getTotal, appliedCoupon } = useCartStore();
 
   const [shippingZone, setShippingZone] = useState<"inside" | "sub" | "outside">("inside");
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "online">("cod");
@@ -94,12 +94,13 @@ export default function CheckoutPage() {
 
       if (paymentMethod === "cod") {
         toast.success("Order placed successfully (COD)");
-        setItems([]);
+        clearCart();
         router.push(redirectUrl);
         return;
       }
 
-      router.push(redirectUrl);
+      clearCart();
+      window.location.assign(redirectUrl);
     } catch (err: any) {
       console.error(err);
       const msg = err?.response?.data?.error || err?.message || "Failed to place order";

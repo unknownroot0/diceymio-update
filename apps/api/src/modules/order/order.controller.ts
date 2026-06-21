@@ -4,6 +4,7 @@ import { BadRequestError } from "../../utils/errors";
 import {
   checkoutOrderSchema,
   createOrderSchema,
+  retryPaymentSchema,
   updateOrderStatusSchema,
 } from "./order.validation";
 import {
@@ -13,6 +14,7 @@ import {
   getOrder,
   handleSslcommerzFailure,
   handleSslcommerzSuccess,
+  retryOnlinePayment,
   updateOrderStatus,
   getAllOrders,
 } from "./order.service";
@@ -51,6 +53,19 @@ export const getOrderController = asyncHandler(async (req: any, res) => {
     req.query.viewToken as string | undefined
   );
   sendSuccess(res, 200, order, "Order retrieved successfully");
+});
+
+export const retryOnlinePaymentController = asyncHandler(async (req: any, res) => {
+  const result = retryPaymentSchema.safeParse({
+    viewToken: req.body?.viewToken || req.query?.viewToken,
+  });
+
+  if (!result.success) {
+    throw new BadRequestError(result.error.issues[0].message);
+  }
+
+  const payment = await retryOnlinePayment(req.user?.userId, req.params.id as string, result.data);
+  sendSuccess(res, 200, payment, "Payment retry session created successfully");
 });
 
 export const updateOrderStatusController = asyncHandler(async (req: any, res) => {
@@ -104,7 +119,6 @@ export const sslcommerzFailController = async (req: any, res: any) => {
     return res.redirect(303, new URL("/payment/failed", webUrl()).toString());
   }
 };
-// ORD-1782046101660-32MG2TV7W
 // IPN is a server-to-server POST from SSLCommerz. Always respond 200 — any non-2xx
 // causes SSLCommerz to retry indefinitely. Errors are logged but not re-thrown.
 export const sslcommerzIpnController = async (req: any, res: any) => {

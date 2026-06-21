@@ -24,6 +24,11 @@ export const updateOrderStatusSchema = z.object({
   status: z.enum(["PENDING", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED", "REFUNDED"]),
 });
 
+export const retryPaymentSchema = z.object({
+  viewToken: z.string().trim().optional(),
+});
+
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 export type CheckoutOrderInput = z.infer<typeof checkoutOrderSchema>;
 export type UpdateOrderStatusInput = z.infer<typeof updateOrderStatusSchema>;
+export type RetryPaymentInput = z.infer<typeof retryPaymentSchema>;

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { authAPI } from "../lib/services";
 import { User } from "../types";
+import { useCartStore } from "./cartStore";
 
 interface AuthStore {
   user: User | null;
@@ -34,6 +35,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   logout: async () => {
     await authAPI.logout().catch(() => undefined);
     set({ user: null, isAuthenticated: false, _restored: false });
+    useCartStore.getState().clearCart();
     if (typeof window !== "undefined") {
       localStorage.removeItem("token");
       localStorage.removeItem("user");

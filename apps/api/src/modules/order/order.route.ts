@@ -5,6 +5,7 @@ import {
   createOrderController,
   getUserOrdersController,
   getOrderController,
+  retryOnlinePaymentController,
   updateOrderStatusController,
   getAllOrdersController,
 } from "./order.controller";
@@ -24,6 +25,7 @@ router.get("/", authenticate, getUserOrdersController);
 router.get("/all", authenticate, authorizeAdmin, getAllOrdersController);
 router.put("/:id/status", authenticate, authorizeAdmin, updateOrderStatusController);
 
+router.post("/:id/payment/retry", optionalAuthenticate, retryOnlinePaymentController);
 router.get("/:id", optionalAuthenticate, getOrderController);
 
 export default router;

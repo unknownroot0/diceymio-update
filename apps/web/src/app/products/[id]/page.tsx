@@ -65,6 +65,54 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
   const imageUrl = (product.thumbnail ? getProductImageUrl(product.thumbnail) : "/images/goyendagiri.png") || "/images/goyendagiri.png";
   const gallery = (product.images && product.images.length > 0) ? product.images : (product.thumbnail ? [product.thumbnail] : []);
   const mainImage = (gallery.length > 0 ? getProductImageUrl(gallery[selectedIndex]) : imageUrl) || "/images/goyendagiri.png";
+  const addCurrentProductToCart = async () => {
+    const { items } = useCartStore.getState();
+    const existingItem = items.find((item) => item.productId === product.id);
+
+    if (existingItem && existingItem.quantity + quantity > product.stock) {
+      toast.error("Insufficient stock");
+      return false;
+    }
+
+    if (!user) {
+      if (existingItem) {
+        updateQuantity(existingItem.id, existingItem.quantity + quantity);
+      } else {
+        addItem({
+          id: `guest-${product.id}`,
+          cartId: "guest",
+          productId: product.id,
+          product,
+          quantity,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        });
+      }
+      return true;
+    }
+
+    try {
+      if (existingItem) {
+        const newQuantity = existingItem.quantity + quantity;
+        await cartAPI.updateItem(existingItem.id, { quantity: newQuantity });
+        updateQuantity(existingItem.id, newQuantity);
+      } else {
+        const response = await cartAPI.addItem({ productId: product.id, quantity });
+        const cartItem = response?.item || (Array.isArray(response) ? response[0] : response);
+        if (cartItem?.product && typeof cartItem.product.price === "string") {
+          cartItem.product = { ...cartItem.product, price: Number(cartItem.product.price) };
+        }
+        addItem(cartItem);
+      }
+      return true;
+    } catch (err) {
+      console.error("Add to cart error:", err);
+      const e: any = err;
+      const msg = e?.response?.data?.message || e?.response?.data?.error || e?.message || "Failed to add to cart";
+      toast.error(msg);
+      return false;
+    }
+  };
 
   return (
     <main>
@@ -210,33 +258,8 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                   <button
                     className="lg:px-8 md:px-6 px-5 h-11 bg-[#69E5BB] text-[#12100A] text-sm border-2 border-b-4 border-[#008C5C] rounded-lg font-semibold transition-all active:scale-95 cursor-pointer flex items-center gap-2 uppercase font-phudu"
                     onClick={async () => {
-                      if (user) {
-                        try {
-                          const response = await cartAPI.addItem({ productId: product.id, quantity });
-                          const cartItem = response?.item || (Array.isArray(response) ? response[0] : response);
-                          if (cartItem?.product && typeof cartItem.product.price === "string") {
-                            cartItem.product = { ...cartItem.product, price: Number(cartItem.product.price) };
-                          }
-                          addItem(cartItem);
-                        } catch (err) {
-                          console.error("Add to cart error:", err);
-                          const e: any = err;
-                          const msg = e?.response?.data?.message || e?.response?.data?.error || e?.message || "Failed to add to cart";
-                          toast.error(msg);
-                          return;
-                        }
-                      } else {
-                        const guestItem = {
-                          id: `guest-${product.id}`,
-                          cartId: "guest",
-                          productId: product.id,
-                          product,
-                          quantity,
-                          createdAt: new Date().toISOString(),
-                          updatedAt: new Date().toISOString(),
-                        };
-                        addItem(guestItem);
-                      }
+                      const added = await addCurrentProductToCart();
+                      if (!added) return;
                       onOpen();
                       toast.success("Added to cart!");
                     }}
@@ -251,33 +274,8 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                   <button
                     className="lg:px-8 md:px-6 px-5 h-11 bg-[#EAEA4C] text-[#12100A] text-sm border-2 border-b-4 border-[#8D8D10] rounded-lg font-semibold transition-all active:scale-95 cursor-pointer flex items-center gap-2 uppercase font-phudu"
                     onClick={async () => {
-                      if (user) {
-                        try {
-                          const response = await cartAPI.addItem({ productId: product.id, quantity });
-                          const cartItem = response?.item || (Array.isArray(response) ? response[0] : response);
-                          if (cartItem?.product && typeof cartItem.product.price === "string") {
-                            cartItem.product = { ...cartItem.product, price: Number(cartItem.product.price) };
-                          }
-                          addItem(cartItem);
-                        } catch (err) {
-                          console.error("Buy now error:", err);
-                          const e: any = err;
-                          const msg = e?.response?.data?.message || e?.response?.data?.error || e?.message || "Failed to process purchase";
-                          toast.error(msg);
-                          return;
-                        }
-                      } else {
-                        const guestItem = {
-                          id: `guest-${product.id}`,
-                          cartId: "guest",
-                          productId: product.id,
-                          product,
-                          quantity,
-                          createdAt: new Date().toISOString(),
-                          updatedAt: new Date().toISOString(),
-                        };
-                        addItem(guestItem);
-                      }
+                      const added = await addCurrentProductToCart();
+                      if (!added) return;
                       window.location.href = "/checkout";
                     }}
                   >

@@ -103,9 +103,9 @@ export const orderAPI = {
     return response.data.data;
   },
 
-  verifyPayment: async (data: Record<string, string>) => {
-    const response = await api.post("/orders/payment/verify", data);
-    return response.data.data;
+  retryPayment: async (id: string, data?: { viewToken?: string }) => {
+    const response = await api.post(`/orders/${id}/payment/retry`, data || {});
+    return response.data.data as { orderId: string; redirectUrl: string };
   },
 };
 

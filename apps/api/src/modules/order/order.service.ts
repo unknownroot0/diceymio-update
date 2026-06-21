@@ -9,6 +9,7 @@ import {
 import {
   CheckoutOrderInput,
   CreateOrderInput,
+  RetryPaymentInput,
   UpdateOrderStatusInput,
 } from "./order.validation";
 import { validateAndCalculateDiscount } from "../coupon/coupon.service";
@@ -20,6 +21,8 @@ const SHIPPING_COST_BY_ZONE: Record<CheckoutOrderInput["shippingZone"], number> 
   sub: 110,
   outside: 130,
 };
+
+const RETRY_TRANSACTION_SEPARATOR = "__retry_";
 
 type CreateOrderOptions = {
   clearCart?: boolean;
@@ -44,6 +47,14 @@ type SslcommerzInitInput = {
 const createOrderNumber = () =>
   `ORD-${Date.now()}-${Math.random().toString(36).slice(2, 11).toUpperCase()}`;
 
+const createRetryTransactionId = (orderNumber: string) =>
+  `${orderNumber}${RETRY_TRANSACTION_SEPARATOR}${Date.now()}`;
+
+const orderNumberFromGatewayTransaction = (transactionId: string) =>
+  transactionId.includes(RETRY_TRANSACTION_SEPARATOR)
+    ? transactionId.split(RETRY_TRANSACTION_SEPARATOR)[0]
+    : transactionId;
+
 const normalizeEmail = (email?: string) => {
   const trimmed = email?.trim();
   return trimmed ? trimmed : undefined;
@@ -59,6 +70,21 @@ const buildWebRedirectUrl = (path: string, orderId: string) => {
 };
 
 const buildApiCallbackUrl = (path: string) => new URL(path, getApiUrl()).toString();
+
+const parseShippingAddressSnapshot = (snapshot?: string | null) => {
+  const lines = snapshot?.split("\n") || [];
+  const value = (label: string) => {
+    const line = lines.find((item) => item.startsWith(`${label}:`));
+    return line ? line.replace(`${label}:`, "").trim() : "";
+  };
+
+  return {
+    name: value("Name"),
+    phone: value("Phone"),
+    email: value("Email"),
+    address: value("Address"),
+  };
+};
 
 export const createOrder = async (
   userId: string,
@@ -247,7 +273,8 @@ const removeFailedCheckoutOrder = async (orderId: string, addressId: string) => 
   });
 };
 
-const markOnlineOrderFailed = async (orderNumber: string) => {
+const markOnlineOrderFailed = async (gatewayTransactionId: string) => {
+  const orderNumber = orderNumberFromGatewayTransaction(gatewayTransactionId);
   const order = await prisma.order.findUnique({
     where: { orderNumber },
     include: { payment: true },
@@ -275,6 +302,25 @@ const markOnlineOrderFailed = async (orderNumber: string) => {
 
     return updated;
   });
+};
+
+const reserveOrderStock = async (tx: any, order: any) => {
+  for (const item of order.items) {
+    const updated = await tx.product.updateMany({
+      where: {
+        id: item.productId,
+        isActive: true,
+        stock: { gte: item.quantity },
+      },
+      data: {
+        stock: { decrement: item.quantity },
+      },
+    });
+
+    if (updated.count !== 1) {
+      throw new BadRequestError(`Insufficient stock for ${item.product.name}`);
+    }
+  }
 };
 
 const createSslcommerzSession = async (input: SslcommerzInitInput) => {
@@ -497,13 +543,113 @@ export const createCheckoutOrder = async (userId: string | undefined, input: Che
   };
 };
 
+export const retryOnlinePayment = async (
+  userId: string | undefined,
+  orderId: string,
+  input: RetryPaymentInput = {}
+) => {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: {
+      user: true,
+      payment: true,
+      items: { include: { product: true } },
+    },
+  });
+
+  if (!order) {
+    throw new NotFoundError("Order not found");
+  }
+
+  const isOwner = userId && order.userId === userId;
+  const hasValidToken = input.viewToken && order.viewToken === input.viewToken;
+
+  if (!isOwner && !hasValidToken) {
+    throw new NotFoundError("Order not found");
+  }
+
+  if (order.payment?.paymentMethod !== "SSLCommerz") {
+    throw new BadRequestError("Only online payments can be retried");
+  }
+
+  if (order.paymentStatus === "COMPLETED") {
+    throw new BadRequestError("Payment is already completed");
+  }
+
+  if (order.paymentStatus === "REFUNDED") {
+    throw new BadRequestError("Refunded orders cannot be retried");
+  }
+
+  const shouldReserveStock =
+    order.paymentStatus === "FAILED" || order.status === "CANCELLED";
+  let reservedForRetry = false;
+
+  if (shouldReserveStock) {
+    await prisma.$transaction(async (tx: any) => {
+      const claimed = await tx.order.updateMany({
+        where: {
+          id: order.id,
+          OR: [
+            { paymentStatus: "FAILED" },
+            { status: "CANCELLED" },
+          ],
+        },
+        data: {
+          status: "PENDING",
+          paymentStatus: "PENDING",
+        },
+      });
+
+      if (claimed.count !== 1) {
+        return;
+      }
+
+      await reserveOrderStock(tx, order);
+      await tx.payment.update({
+        where: { orderId: order.id },
+        data: {
+          status: "PENDING",
+          stripePaymentId: null,
+          paidAt: null,
+        },
+      });
+      reservedForRetry = true;
+    });
+  }
+
+  const contact = parseShippingAddressSnapshot(order.shippingAddress);
+
+  try {
+    const redirectUrl = await createSslcommerzSession({
+      orderId: order.id,
+      orderNumber: createRetryTransactionId(order.orderNumber),
+      amount: Number(order.totalAmount),
+      customerName: contact.name || [order.user.firstName, order.user.lastName].filter(Boolean).join(" ") || "Customer",
+      customerEmail: contact.email || order.user.email,
+      customerPhone: contact.phone,
+      customerAddress: contact.address || order.shippingAddress || "",
+    });
+
+    return {
+      orderId: order.id,
+      redirectUrl,
+    };
+  } catch (error) {
+    if (reservedForRetry) {
+      await markOnlineOrderFailed(order.orderNumber);
+    }
+    throw error;
+  }
+};
+
 export const handleSslcommerzSuccess = async (payload: any) => {
   const gatewayStatus = String(payload.status || "").toUpperCase();
-  const orderNumber = String(payload.tran_id || "");
+  const gatewayTransactionId = String(payload.tran_id || "");
+  const orderNumber = orderNumberFromGatewayTransaction(gatewayTransactionId);
   const valId = String(payload.val_id || "");
 
   // Must have an order number to do anything
-  if (!orderNumber) {
+  if (!gatewayTransactionId) {
     throw new BadRequestError("Missing transaction ID (tran_id) in SSLCommerz callback");
   }
 
@@ -581,17 +727,18 @@ export const handleSslcommerzSuccess = async (payload: any) => {
 };
 
 export const handleSslcommerzFailure = async (payload: any) => {
-  const orderNumber = String(payload.tran_id || "");
+  const gatewayTransactionId = String(payload.tran_id || "");
+  const orderNumber = orderNumberFromGatewayTransaction(gatewayTransactionId);
   const gatewayStatus = String(payload.status || "FAILED").toUpperCase();
 
-  if (!orderNumber) {
+  if (!gatewayTransactionId) {
     console.warn("[SSLCommerz] Failure callback received with no tran_id", payload);
     return undefined;
   }
 
   console.log(`[SSLCommerz] Payment ${gatewayStatus} for order ${orderNumber}`);
   try {
-    const result = await markOnlineOrderFailed(orderNumber);
+    const result = await markOnlineOrderFailed(gatewayTransactionId);
     return result;
   } catch (err) {
     console.error(`[SSLCommerz] Failed to mark order ${orderNumber} as failed:`, err);
