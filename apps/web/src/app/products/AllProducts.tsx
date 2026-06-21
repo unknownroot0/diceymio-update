@@ -129,17 +129,35 @@ export function AllProducts() {
         await cartAPI.updateItem(existingItem.id, { quantity: newQuantity });
         updateQuantity(existingItem.id, newQuantity);
       } else {
-        const response = await cartAPI.addItem({
-          productId: product.id,
-          quantity: 1,
-        });
-        addItem(response);
+        const response = await cartAPI.addItem({ productId: product.id, quantity: 1 });
+
+        // Normalise response to match frontend CartItem shape.
+        const cartItem = (() => {
+          if (!response) return response;
+          // If server wraps as { item: ... } or returns cart, try to find the item
+          if (Array.isArray(response)) return response[0];
+          if (response.item) return response.item;
+          // If response looks like a cart (has items), pick the latest item
+          if (response.items && Array.isArray(response.items)) return response.items[response.items.length - 1];
+          return response;
+        })();
+
+        // Ensure product.price is a number (Prisma Decimal may come as string)
+        if (cartItem?.product && typeof cartItem.product.price === "string") {
+          cartItem.product = { ...cartItem.product, price: Number(cartItem.product.price) };
+        }
+
+        addItem(cartItem);
       }
 
       onOpen();
       toast.success("Added to cart!");
     } catch (err) {
-      toast.error("Failed to add to cart");
+      // Surface server error if available for easier debugging
+      console.error("Add to cart error:", err);
+      const e: any = err;
+      const msg = e?.response?.data?.message || e?.response?.data?.error || e?.message || "Failed to add to cart";
+      toast.error(msg);
     }
   };
 

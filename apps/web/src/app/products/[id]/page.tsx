@@ -1,16 +1,18 @@
 "use client";
 
 import useSWR from "swr";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { productAPI } from "@/lib/services";
+import { productAPI, cartAPI } from "@/lib/services";
 import { Product } from "@/types";
 import { getProductImageUrl } from "@/lib/utils";
 import { LoadingSpinner } from "@/components/admin/LoadingSpinner";
 import Link from "next/link";
-import { FaStar, FaUsers } from "react-icons/fa";
-import { LuClock4 } from "react-icons/lu";
+import { FaStar } from "react-icons/fa";
 import { ChevronRight, Clock4 } from "lucide-react";
+import { useAuthStore } from "@/store/authStore";
+import { useCartStore } from "@/store/cartStore";
+import { useCartSheetStore } from "@/store/cartSheetStore";
+import { toast } from "sonner";
 
 function toEmbedUrl(url?: string) {
   if (!url) return null;
@@ -44,16 +46,22 @@ function shortDescription(desc?: string) {
 export default function ProductDetailPage({ params }: { params: { id: string } }) {
   const { id } = params;
   const { data: product, error, isLoading } = useSWR<Product>(["product", id], () => productAPI.getOne(id));
-  useEffect(() => {
-    // noop - keep effect stable across renders
-  }, [id]);
 
   // Hooks must be called unconditionally and in the same order on every render.
   // Place them before any early returns so React hook rules aren't violated.
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [showModal, setShowModal] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const { user, restoreFromStorage } = useAuthStore();
+  const { addItem, updateQuantity } = useCartStore();
+  const { onOpen } = useCartSheetStore();
   const embedUrl = useMemo(() => toEmbedUrl(product?.howToPlayUrl), [product?.howToPlayUrl]);
   const desc = useMemo(() => shortDescription(product?.description), [product?.description]);
+
+  useEffect(() => {
+    // restore auth from storage so `user` is available for button handlers
+    restoreFromStorage();
+  }, [id, restoreFromStorage]);
 
   if (isLoading) return <LoadingSpinner />;
   if (!product) return <div className="p-8">Product not found.</div>;
@@ -181,21 +189,55 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
 
                 <div className="flex items-center gap-3 flex-wrap">
                   <div className="h-11 border-2 border-b-4 border-[#FEF5DE] rounded-lg flex items-center font-phudu">
-                    <button className="w-full h-full px-4 cursor-pointer active:scale-95 transition-all">
+                    <button
+                      className="w-full h-full px-4 cursor-pointer active:scale-95 transition-all"
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      type="button"
+                    >
                       <svg width="16" height="2" viewBox="0 0 16 2" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M1 1H15" stroke="#EAEA4C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                       </svg>
                     </button>
                     <div className="w-full h-full px-4 flex justify-center items-center">
-                      1
+                      {quantity}
                     </div>
-                    <button className="w-full h-full px-4 cursor-pointer active:scale-95 transition-all">
+                    <button
+                      className="w-full h-full px-4 cursor-pointer active:scale-95 transition-all"
+                      onClick={() => setQuantity((q) => Math.min(product.stock || 9999, q + 1))}
+                      type="button"
+                    >
                       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M8 1V15M1 8H15" stroke="#EAEA4C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                       </svg>
                     </button>
                   </div>
-                  <button className="lg:px-8 md:px-6 px-5 h-11 bg-[#69E5BB] text-[#12100A] text-sm border-2 border-b-4 border-[#008C5C] rounded-lg font-semibold transition-all active:scale-95 cursor-pointer flex items-center gap-2 uppercase font-phudu">
+                  <button
+                    className="lg:px-8 md:px-6 px-5 h-11 bg-[#69E5BB] text-[#12100A] text-sm border-2 border-b-4 border-[#008C5C] rounded-lg font-semibold transition-all active:scale-95 cursor-pointer flex items-center gap-2 uppercase font-phudu"
+                    onClick={async () => {
+                      if (!user) {
+                        // not logged in
+                        window.location.href = "/auth/login";
+                        return;
+                      }
+
+                      try {
+                        const response = await cartAPI.addItem({ productId: product.id, quantity });
+                        // normalize
+                        const cartItem = response?.item || (Array.isArray(response) ? response[0] : response);
+                        if (cartItem?.product && typeof cartItem.product.price === "string") {
+                          cartItem.product = { ...cartItem.product, price: Number(cartItem.product.price) };
+                        }
+                        addItem(cartItem);
+                        onOpen();
+                        toast.success("Added to cart!");
+                      } catch (err) {
+                        console.error("Add to cart error:", err);
+                        const e: any = err;
+                        const msg = e?.response?.data?.message || e?.response?.data?.error || e?.message || "Failed to add to cart";
+                        toast.error(msg);
+                      }
+                    }}
+                  >
                     <span>
                       <svg width="19" height="18" viewBox="0 0 19 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M0.75 0.75H3.84091L5.91182 10.9519C5.98248 11.3027 6.17602 11.6178 6.45856 11.842C6.7411 12.0663 7.09463 12.1854 7.45727 12.1786H14.9682C15.3308 12.1854 15.6844 12.0663 15.9669 11.842C16.2494 11.6178 16.443 11.3027 16.5136 10.9519L17.75 4.55952H4.61364M7.70455 15.9881C7.70455 16.4089 7.35858 16.75 6.93182 16.75C6.50505 16.75 6.15909 16.4089 6.15909 15.9881C6.15909 15.5673 6.50505 15.2262 6.93182 15.2262C7.35858 15.2262 7.70455 15.5673 7.70455 15.9881ZM16.2045 15.9881C16.2045 16.4089 15.8586 16.75 15.4318 16.75C15.0051 16.75 14.6591 16.4089 14.6591 15.9881C14.6591 15.5673 15.0051 15.2262 15.4318 15.2262C15.8586 15.2262 16.2045 15.5673 16.2045 15.9881Z" stroke="black" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -203,10 +245,33 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
                     </span>
                     <span>Add to cart</span>
                   </button>
-                  <button className="lg:px-8 md:px-6 px-5 h-11 bg-[#EAEA4C] text-[#12100A] text-sm border-2 border-b-4 border-[#8D8D10] rounded-lg font-semibold transition-all active:scale-95 cursor-pointer flex items-center gap-2 uppercase font-phudu">
+                  <button
+                    className="lg:px-8 md:px-6 px-5 h-11 bg-[#EAEA4C] text-[#12100A] text-sm border-2 border-b-4 border-[#8D8D10] rounded-lg font-semibold transition-all active:scale-95 cursor-pointer flex items-center gap-2 uppercase font-phudu"
+                    onClick={async () => {
+                      if (!user) {
+                        window.location.href = "/auth/login";
+                        return;
+                      }
+                      try {
+                        const response = await cartAPI.addItem({ productId: product.id, quantity });
+                        const cartItem = response?.item || (Array.isArray(response) ? response[0] : response);
+                        if (cartItem?.product && typeof cartItem.product.price === "string") {
+                          cartItem.product = { ...cartItem.product, price: Number(cartItem.product.price) };
+                        }
+                        addItem(cartItem);
+                        // go to checkout/cart page
+                        window.location.href = "/checkout";
+                      } catch (err) {
+                        console.error("Buy now error:", err);
+                        const e: any = err;
+                        const msg = e?.response?.data?.message || e?.response?.data?.error || e?.message || "Failed to process purchase";
+                        toast.error(msg);
+                      }
+                    }}
+                  >
                     <span>
                       <svg width="15" height="16" viewBox="0 0 15 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M7.97222 0.750061L0.75 9.15006H7.25L6.52778 14.7501L13.75 6.35006H7.25L7.97222 0.750061Z" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M7.97222 0.750061L0.75 9.15006H7.25L6.52778 14.7501L13.75 6.35006H7.25L7.97222 0.750061Z" stroke="black" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                       </svg>
                     </span>
                     <span>Buy Now</span>
