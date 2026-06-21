@@ -14,6 +14,7 @@ import { getProductImageUrl } from "@/lib/utils";
 import { cartAPI } from "@/lib/services";
 import { toast } from "sonner";
 import { LoadingSpinner } from "@/components/admin/LoadingSpinner";
+import CheckoutService from "@/lib/checkoutService";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -74,27 +75,24 @@ export default function CheckoutPage() {
 
     setIsSubmitting(true);
     try {
-      // create address (we store full address in `street` field)
-      const addr = await (await import("@/lib/services")).addressAPI.create({
-        street: `${fullName} | ${fullAddress} | ${phone}`,
-        city: "",
-        zipCode: "",
-      });
-
-      // create order with shippingAddressId
-      const order = await (await import("@/lib/services")).orderAPI.create({
-        shippingAddressId: addr.id,
+      const { order, redirectUrl } = await CheckoutService.placeOrder({
+        fullName,
+        phone,
+        fullAddress,
         notes,
+        paymentMethod,
+        amount: finalTotal,
+        email,
       });
 
       if (paymentMethod === "cod") {
         toast.success("Order placed successfully (COD)");
-        router.push("/order-confirmation");
+        router.push(redirectUrl);
         return;
       }
 
       // Online payment: redirect to simulated SSLCommerz flow page
-      router.push(`/payment/sslcommerz?orderId=${order.id}`);
+      router.push(redirectUrl);
     } catch (err: any) {
       console.error(err);
       const msg = err?.response?.data?.error || err?.message || "Failed to place order";
