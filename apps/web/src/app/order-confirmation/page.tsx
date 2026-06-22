@@ -100,11 +100,18 @@ export default function OrderConfirmationPage() {
         </div>
 
         {/* Continue Shopping Button */}
-        <Link href="/products">
-          <Button className="bg-[#69E5BB] hover:bg-[#50d0a6] text-[#12100A] text-base font-semibold uppercase rounded-lg px-6 py-3 h-auto border border-b-[3px] border-[#008C5C] transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer">
-            Continue Shopping
-          </Button>
-        </Link>
+        <div className="flex gap-4 flex-col sm:flex-row">
+          <Link href="/products">
+            <Button className="bg-[#69E5BB] hover:bg-[#50d0a6] text-[#12100A] text-base font-semibold uppercase rounded-lg px-6 py-3 h-auto border border-b-[3px] border-[#008C5C] transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer">
+              Explore More
+            </Button>
+          </Link>
+          <Link href="/profile">
+            <Button className="bg-amber-600 hover:bg-amber-700 text-white text-base font-semibold uppercase rounded-lg px-6 py-3 h-auto border border-b-[3px] border-amber-800 transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer">
+              Profile
+            </Button>
+          </Link>
+        </div>
       </div>
     </div>
   );
