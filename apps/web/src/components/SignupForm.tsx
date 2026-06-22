@@ -65,7 +65,7 @@ export function SignupForm() {
       }
 
       toast.success("Account created successfully!");
-      router.push("/profile");
+      router.push("/products");
     } catch (err: any) {
       toast.error(
         err.response?.data?.error ||
