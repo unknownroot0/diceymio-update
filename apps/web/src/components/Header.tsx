@@ -65,7 +65,7 @@ export default function Header() {
             : "bg-transparent"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-6 h-[72px] flex items-center justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-6 h-18 flex items-center justify-between gap-6">
           {/* Logo */}
           <Link
             href="/"
@@ -106,7 +106,7 @@ export default function Header() {
               aria-label="Search"
               className="size-10 flex items-center justify-center text-[#FEF5DE99] hover:text-[#FEF5DE] rounded-xl hover:bg-white/10 active:scale-95 transition-all duration-150 cursor-pointer"
             >
-              <Search className="size-[18px]" />
+              <Search className="size-4.5" />
             </button>
 
             {/* Cart */}
@@ -116,9 +116,9 @@ export default function Header() {
               aria-label="Open cart"
               className="relative size-10 flex items-center justify-center text-[#FEF5DE99] hover:text-[#FEF5DE] rounded-xl hover:bg-white/10 active:scale-95 transition-all duration-150 cursor-pointer"
             >
-              <ShoppingBag className="size-[18px]" />
+              <ShoppingBag className="size-4.5" />
               {cartCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 min-w-[14px] h-[14px] px-[3px] bg-[#EAEA4C] text-[#12100A] text-[8px] font-black flex items-center justify-center rounded-full leading-none">
+                <span className="absolute top-1.5 right-1.5 min-w-3.5 h-3.5 px-0.75 bg-[#EAEA4C] text-[#12100A] text-[8px] font-black flex items-center justify-center rounded-full leading-none">
                   {cartCount > 9 ? "9+" : cartCount}
                 </span>
               )}
@@ -127,11 +127,11 @@ export default function Header() {
             {/* Account */}
             <Link
               id="header-account-btn"
-              href={user ? "/orders" : "/auth/login"}
+              href={user ? "/profile" : "/auth/login"}
               aria-label="Account"
               className="size-10 flex items-center justify-center text-[#FEF5DE99] hover:text-[#FEF5DE] rounded-xl hover:bg-white/10 active:scale-95 transition-all duration-150"
             >
-              <User className="size-[18px]" />
+              <User className="size-4.5" />
             </Link>
 
             {/* Hamburger — mobile only */}
@@ -141,7 +141,7 @@ export default function Header() {
               aria-label="Open navigation menu"
               className="lg:hidden ml-1 size-10 flex items-center justify-center text-[#FEF5DE99] hover:text-[#FEF5DE] rounded-xl hover:bg-white/10 active:scale-95 transition-all duration-150 cursor-pointer"
             >
-              <Menu className="size-[18px]" />
+              <Menu className="size-4.5" />
             </button>
           </div>
         </div>
@@ -151,7 +151,7 @@ export default function Header() {
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent
           side="left"
-          className="inset-y-4 left-4 w-[calc(100vw-2rem)] max-w-[300px] max-h-[calc(100vh-2rem)] bg-linear-to-b from-[#0E271A] to-[#0B1C13] border border-[#FFFFFF2B] rounded-2xl flex flex-col p-5 [&>button]:hidden"
+          className="inset-y-4 left-4 w-[calc(100vw-2rem)] max-w-75 max-h-[calc(100vh-2rem)] bg-linear-to-b from-[#0E271A] to-[#0B1C13] border border-[#FFFFFF2B] rounded-2xl flex flex-col p-5 [&>button]:hidden"
         >
           {/* Sheet Header */}
           <div className="flex items-center justify-between pb-4 mb-2 border-b border-[#FFFFFF1A]">
