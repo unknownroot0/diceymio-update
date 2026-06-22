@@ -158,9 +158,9 @@ export default function CustomerProfilePage() {
       case "COMPLETED":
         return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 border-none text-xs px-3 py-1 rounded-full";
       case "PROCESSING":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400 border-none text-xs px-3 py-1 rounded-full";
+        return "bg-slate-700 text-slate-100 dark:bg-slate-700 dark:text-slate-100 border-none text-xs px-3 py-1 rounded-full";
       case "SHIPPED":
-        return "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400 border-none text-xs px-3 py-1 rounded-full";
+        return "bg-slate-700 text-slate-100 dark:bg-slate-700 dark:text-slate-100 border-none text-xs px-3 py-1 rounded-full";
       case "PENDING":
         return "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 border-none text-xs px-3 py-1 rounded-full";
       case "CANCELLED":
@@ -213,10 +213,10 @@ export default function CustomerProfilePage() {
           <TabsContent value="profile" className="space-y-6">
             <div className="grid gap-6">
               {/* Account Overview */}
-              <Card className="border-slate-800 shadow-sm overflow-hidden backdrop-blur-sm">
-                <CardHeader className="bg-slate-900/50 border-b border-slate-800">
+              <Card className="shadow-sm overflow-hidden backdrop-blur-sm">
+                <CardHeader className="bg-slate-900/50 border-b">
                   <CardTitle className="text-lg flex items-center gap-2">
-                    <Shield className="size-5 text-blue-500" />
+                        <Shield className="size-5 text-slate-200" />
                     Account Overview
                   </CardTitle>
                 </CardHeader>
@@ -224,7 +224,7 @@ export default function CustomerProfilePage() {
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div className="flex items-center gap-3 p-4 rounded-xl bg-slate-900 border border-slate-800">
                       <div className="p-2 bg-blue-900/40 rounded-lg">
-                        <Mail className="size-5 text-blue-400" />
+                        <Mail className="size-5 text-slate-300" />
                       </div>
                       <div>
                         <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">
@@ -253,7 +253,7 @@ export default function CustomerProfilePage() {
               </Card>
 
               {/* Profile Form */}
-              <Card className="border-slate-800 shadow-sm backdrop-blur-sm">
+              <Card className="shadow-sm backdrop-blur-sm">
                 <CardHeader>
                   <CardTitle>Profile Information</CardTitle>
                   <CardDescription>
@@ -333,7 +333,7 @@ export default function CustomerProfilePage() {
           </TabsContent>
 
           <TabsContent value="password">
-            <Card className="border-slate-800 shadow-sm backdrop-blur-sm">
+            <Card className="shadow-sm backdrop-blur-sm">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Lock className="size-5 text-amber-500" />
