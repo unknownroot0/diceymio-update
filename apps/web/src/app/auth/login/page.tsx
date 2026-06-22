@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { LoginForm } from "@/components/LoginForm";
 import SecondaryHeader from "@/components/SecondaryHeader";
 import { useAuthStore } from "@/store/authStore";
+import { LoadingSpinner } from "@/components/admin/LoadingSpinner";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -21,13 +22,9 @@ export default function LoginPage() {
     }
   }, [_restored, isAuthenticated, user, router]);
 
-  if (!_restored) {
-    return (
-      <main className="min-h-svh pt-24 pb-12 flex justify-center items-center w-full">
-        <SecondaryHeader />
-        <div>Loading...</div>
-      </main>
-    );
+  // If not restored yet or user is authenticated, show loading spinner
+  if (!_restored || isAuthenticated) {
+    return <LoadingSpinner />;
   }
 
   return (

@@ -118,12 +118,13 @@ export default function CustomerProfilePage() {
     }
   }, [user, profileForm]);
 
-  useEffect(() => {
-    const reason = searchParams?.get("reason");
-    if (reason === "not_authorized") {
-      toast.error("You are signed in but not authorized to access the admin dashboard.");
-    }
-  }, [searchParams]);
+  // useEffect(() => {
+  //   const reason = searchParams?.get("reason");
+  //   if (reason === "not_authorized") {
+  //     toast.error("You are signed in but not authorized to access the admin dashboard.");
+  //     window.history.replaceState(null, "", window.location.pathname);
+  //   }
+  // }, []);
 
   const onProfileSubmit = async (data: ProfileFormData) => {
     setLoading(true);

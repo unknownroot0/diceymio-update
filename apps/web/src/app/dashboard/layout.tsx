@@ -14,37 +14,38 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, isAuthenticated, restoreFromStorage } = useAuthStore();
+  const { user, isAuthenticated, isLoading, _restored, restoreFromStorage } = useAuthStore();
   const router = useRouter();
 
   // Sidebar states matching reference project
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [onHoverSidebarCollapsed, setOnHoverSidebarCollapsed] = useState(false);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
-    restoreFromStorage().finally(() => setIsHydrated(true));
-  }, [restoreFromStorage]);
+    restoreFromStorage();
+  }, []);
 
   useEffect(() => {
-    if (!isHydrated) return;
+    if (!_restored || isLoading) return;
 
-    // Not authenticated: send to login (so they can sign in)
     if (!isAuthenticated) {
-      router.push("/auth/login");
+      router.replace("/auth/login");
       return;
     }
 
-    // Authenticated but not an admin: send to profile with reason
     if (user?.role !== "ADMIN") {
-      router.push("/profile?reason=not_authorized");
+      router.replace("/profile?reason=not_authorized");
       return;
     }
-  }, [isHydrated, isAuthenticated, user, router]);
+  }, [_restored, isLoading, isAuthenticated, user, router]);
 
-  if (!isHydrated || !isAuthenticated || user?.role !== "ADMIN") {
+  if (!_restored || isLoading) {
     return <LoadingSpinner />;
+  }
+
+  if (!isAuthenticated || user?.role !== "ADMIN") {
+    return null;
   }
 
   return (

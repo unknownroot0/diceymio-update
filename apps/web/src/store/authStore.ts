@@ -44,36 +44,43 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   setLoading: (loading) => set({ isLoading: loading }),
   setError: (error) => set({ error }),
   restoreFromStorage: async () => {
-    // Only run once per session
-    if (get()._restored) return;
-    set({ _restored: true });
+  if (get()._restored) return;
 
+  set({ _restored: true, isLoading: true });
+
+  try {
     if (typeof window === "undefined") return;
 
     const stored = localStorage.getItem("user");
 
-    // No stored user → definitely a guest, skip the network call entirely
-    if (!stored) return;
-
-    // Optimistically restore from localStorage while we verify with the server
-    try {
-      set({ user: JSON.parse(stored), isAuthenticated: true });
-    } catch {
-      localStorage.removeItem("user");
+    if (!stored) {
+      set({ isLoading: false });
       return;
     }
 
-    // Validate the session cookie is still valid
-    try {
-      const user = await authAPI.getMe();
-      set({ user, isAuthenticated: true });
-      localStorage.setItem("user", JSON.stringify(user));
-      localStorage.removeItem("token");
-    } catch {
-      // Session expired / invalid — clear everything
-      set({ user: null, isAuthenticated: false });
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-    }
-  },
+    set({
+      user: JSON.parse(stored),
+      isAuthenticated: true,
+    });
+
+    const user = await authAPI.getMe();
+
+    set({
+      user,
+      isAuthenticated: true,
+      isLoading: false,
+    });
+
+    localStorage.setItem("user", JSON.stringify(user));
+  } catch {
+    set({
+      user: null,
+      isAuthenticated: false,
+      isLoading: false,
+    });
+
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+  }
+},
 }));
