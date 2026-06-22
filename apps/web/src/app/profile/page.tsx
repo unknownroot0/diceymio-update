@@ -41,7 +41,7 @@ import { LoadingSpinner } from "@/components/admin/LoadingSpinner";
 import useSWR from "swr";
 import { Order } from "@/types";
 import { getProductImageUrl } from "@/lib/utils";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 const profileSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -78,6 +78,7 @@ export default function CustomerProfilePage() {
 
   const router = useRouter();
   const [authLoading, setAuthLoading] = useState(true);
+  const searchParams = useSearchParams();
 
   const profileForm = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
@@ -116,6 +117,13 @@ export default function CustomerProfilePage() {
       });
     }
   }, [user, profileForm]);
+
+  useEffect(() => {
+    const reason = searchParams?.get("reason");
+    if (reason === "not_authorized") {
+      toast.error("You are signed in but not authorized to access the admin dashboard.");
+    }
+  }, [searchParams]);
 
   const onProfileSubmit = async (data: ProfileFormData) => {
     setLoading(true);

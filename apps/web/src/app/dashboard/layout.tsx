@@ -28,8 +28,18 @@ export default function DashboardLayout({
   }, [restoreFromStorage]);
 
   useEffect(() => {
-    if (isHydrated && (!isAuthenticated || user?.role !== "ADMIN")) {
+    if (!isHydrated) return;
+
+    // Not authenticated: send to login (so they can sign in)
+    if (!isAuthenticated) {
       router.push("/auth/login");
+      return;
+    }
+
+    // Authenticated but not an admin: send to profile with reason
+    if (user?.role !== "ADMIN") {
+      router.push("/profile?reason=not_authorized");
+      return;
     }
   }, [isHydrated, isAuthenticated, user, router]);
 
