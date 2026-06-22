@@ -27,6 +27,7 @@ import {
   AlertCircle,
   Eye,
   EyeOff,
+  ShoppingBag,
 } from "lucide-react";
 import {
   Card,
@@ -150,6 +151,29 @@ export default function CustomerProfilePage() {
     orderAPI.getOrders
   );
 
+  const getBadgeVariant = (status: string) => {
+    switch (status) {
+      case "DELIVERED":
+        return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 border-none text-xs px-3 py-1 rounded-full text-xs px-3 py-1 rounded-full";
+      case "COMPLETED":
+        return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 border-none text-xs px-3 py-1 rounded-full";
+      case "PROCESSING":
+        return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400 border-none text-xs px-3 py-1 rounded-full";
+      case "SHIPPED":
+        return "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400 border-none text-xs px-3 py-1 rounded-full";
+      case "PENDING":
+        return "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 border-none text-xs px-3 py-1 rounded-full";
+      case "CANCELLED":
+        return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 border-none text-xs px-3 py-1 rounded-full";
+      case "FAILED":
+        return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 border-none text-xs px-3 py-1 rounded-full";
+      case "REFUNDED":
+        return "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-400 border-none text-xs px-3 py-1 rounded-full";
+      default:
+        return "bg-secondary text-black dark:text-white border-none text-xs px-3 py-1 rounded-full";
+    }
+  };
+
   if (authLoading || (!user && !authLoading)) return <LoadingSpinner />;
 
   return (
@@ -171,7 +195,7 @@ export default function CustomerProfilePage() {
         </div>
 
         <Tabs defaultValue="profile" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 lg:w-100 mb-8">
+          <TabsList className="grid w-full grid-cols-3 lg:w-100 mb-8">
             <TabsTrigger value="profile" className="flex items-center gap-2">
               <User className="size-4" />
               Profile
@@ -179,6 +203,10 @@ export default function CustomerProfilePage() {
             <TabsTrigger value="password" className="flex items-center gap-2">
               <Lock className="size-4" />
               Password
+            </TabsTrigger>
+            <TabsTrigger value="orders" className="flex items-center gap-2">
+              <ShoppingBag className="size-4" />
+              Orders
             </TabsTrigger>
           </TabsList>
 
@@ -446,55 +474,84 @@ export default function CustomerProfilePage() {
               </CardContent>
             </Card>
           </TabsContent>
-        </Tabs>
+          
+          <TabsContent value="orders">
+            <div>
+              {ordersLoading ? (
+                <LoadingSpinner />
+              ) : orders.length === 0 ? (
+                <p className="text-[#FEF5DE99] text-center text-xl">You have no orders yet.</p>
+              ) : (
+                <div className="grid gap-4">
+                  {orders.map((order) => (
+                    <Card key={order.id} className="p-4 backdrop-blur-sm">
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                        <div className="flex-1">
+                          <h3 className="text-lg font-semibold">Order {order.orderNumber}</h3>
+                          <p className="text-sm text-muted-foreground">{new Date(order.createdAt).toLocaleString()}</p>
+                          <div className="mt-3 flex flex-wrap items-center gap-4">
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs text-[#FEF5DE99]">Payment</span>
+                              <span
+                                className={getBadgeVariant(order.paymentStatus)}
+                                title={`Payment status: ${order.paymentStatus}`}
+                                aria-label={`Payment status ${order.paymentStatus}`}
+                              >
+                                {order.paymentStatus}
+                              </span>
+                            </div>
 
-        {/* Orders Section */}
-        <section className="space-y-4">
-          <h2 className="text-2xl font-semibold text-[#FEF5DE]">Your Orders</h2>
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs text-[#FEF5DE99]">Order</span>
+                              <span
+                                className={getBadgeVariant(order.status)}
+                                title={`Order status: ${order.status}`}
+                                aria-label={`Order status ${order.status}`}
+                              >
+                                {order.status}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
 
-          {ordersLoading ? (
-            <LoadingSpinner />
-          ) : orders.length === 0 ? (
-            <p className="text-[#FEF5DE99]">You have no orders yet.</p>
-          ) : (
-            <div className="space-y-4">
-              {orders.map((order) => (
-                <div key={order.id} className="border rounded-lg p-4">
-                  <div className="flex justify-between items-start mb-2">
-                    <div>
-                      <h3 className="font-semibold">Order {order.orderNumber}</h3>
-                      <p className="text-sm text-muted-foreground">{new Date(order.createdAt).toLocaleString()}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-bold">${Number(order.totalAmount).toFixed(2)}</p>
-                      <p className="text-sm">{order.status}</p>
-                    </div>
-                  </div>
-                  <div className="border-t pt-2">
-                    <h4 className="font-medium mb-2">Items</h4>
-                    <ul className="space-y-2">
-                      {order.items.map((item) => (
-                        <li key={item.id} className="flex gap-4 items-center">
-                          <div className="h-14 w-14 overflow-hidden rounded border">
-                            <img
-                              src={getProductImageUrl(item.product.thumbnail || (item.product.images && item.product.images[0]) ) || "/images/product-img.png"}
-                              alt={item.product.name}
-                              className="h-full w-full object-cover"
-                            />
+                        <div className="flex items-center gap-4">
+                          <div className="text-right">
+                            <div className="text-sm text-muted-foreground">Total</div>
+                            <div className="text-lg font-bold">${Number(order.totalAmount).toFixed(2)}</div>
                           </div>
-                          <div className="flex-1">
-                            <p className="font-medium">{item.product.name} x {item.quantity}</p>
-                            <p className="text-sm text-muted-foreground">Price: ${(item.price * item.quantity).toFixed(2)}</p>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 border-t pt-4">
+                        <h4 className="font-medium mb-3">Items</h4>
+                        <ul className="space-y-3">
+                          {order.items.map((item) => (
+                            <li key={item.id} className="flex items-center gap-4">
+                              <div className="h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border">
+                                <img
+                                  src={getProductImageUrl(item.product.thumbnail || (item.product.images && item.product.images[0])) || "/images/product-img.png"}
+                                  alt={item.product.name}
+                                  className="h-full w-full object-cover"
+                                />
+                              </div>
+
+                              <div className="flex-1 min-w-0">
+                                <p className="font-medium truncate">{item.product.name}</p>
+                                <p className="text-sm text-muted-foreground">Qty {item.quantity} • ${Number(item.price).toFixed(2)}</p>
+                              </div>
+
+                              <div className="text-sm font-semibold">${(Number(item.price) * item.quantity).toFixed(2)}</div>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </Card>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
-          )}
-        </section>
+          </TabsContent>
+        </Tabs>
       </div>
     </section>
   );

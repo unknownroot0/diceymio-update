@@ -126,7 +126,7 @@ export default function OrdersPage() {
                             {item.product.name} x {item.quantity}
                           </p>
                           <p className="text-sm text-gray-500">
-                            Price: ${(item.price * item.quantity).toFixed(2)}
+                            Price: ${(Number(item.price) * item.quantity).toFixed(2)}
                           </p>
                         </div>
                       </li>
