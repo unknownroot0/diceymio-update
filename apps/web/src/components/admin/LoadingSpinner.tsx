@@ -17,7 +17,7 @@ export function LoadingSpinner({
   };
 
   return (
-    <div className="flex items-center justify-center">
+    <div className="flex items-center justify-center h-svh">
       <Loader2
         className={cn(
           "animate-spin text-muted-foreground",

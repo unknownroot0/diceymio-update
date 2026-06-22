@@ -197,16 +197,16 @@ export default function CustomerProfilePage() {
         <Tabs defaultValue="profile" className="w-full">
           <TabsList className="grid w-full grid-cols-3 lg:w-100 mb-8">
             <TabsTrigger value="profile" className="flex items-center gap-2">
-              <User className="size-4" />
+              <User className="size-4 sm:block hidden" />
               Profile
             </TabsTrigger>
             <TabsTrigger value="password" className="flex items-center gap-2">
-              <Lock className="size-4" />
+              <Lock className="size-4 sm:block hidden" />
               Password
             </TabsTrigger>
             <TabsTrigger value="orders" className="flex items-center gap-2">
-              <ShoppingBag className="size-4" />
-              Orders
+              <ShoppingBag className="size-4 sm:block hidden" />
+              Orders {orders?.length > 0 && (<span>({orders?.length})</span>)}
             </TabsTrigger>
           </TabsList>
 
@@ -214,20 +214,20 @@ export default function CustomerProfilePage() {
             <div className="grid gap-6">
               {/* Account Overview */}
               <Card className="shadow-sm overflow-hidden backdrop-blur-sm">
-                <CardHeader className="bg-slate-900/50 border-b">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                        <Shield className="size-5 text-slate-200" />
+                <CardHeader className="border-b backdrop-blur-xl">
+                  <CardTitle className="text-lg flex items-center gap-2 text-[#FEF5DE]">
+                    <Shield className="size-5 text-[#EAEA4C]" />
                     Account Overview
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-6">
                   <div className="grid sm:grid-cols-2 gap-4">
-                    <div className="flex items-center gap-3 p-4 rounded-xl bg-slate-900 border border-slate-800">
-                      <div className="p-2 bg-blue-900/40 rounded-lg">
-                        <Mail className="size-5 text-slate-300" />
+                    <div className="flex items-center gap-3 p-4 rounded-xl border backdrop-blur-xl">
+                      <div className="p-2 bg-[#EAEA4C]/20 rounded-lg">
+                        <Mail className="size-5 text-[#FEF5DE]" />
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">
+                        <p className="text-xs font-medium text-[#FEF5DE99] uppercase tracking-wider">
                           Email Address
                         </p>
                         <p className="text-sm font-semibold text-slate-100">
@@ -235,12 +235,12 @@ export default function CustomerProfilePage() {
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 p-4 rounded-xl bg-slate-900 border border-slate-800">
+                    <div className="flex items-center gap-3 p-4 rounded-xl border backdrop-blur-xl">
                       <div className="p-2 bg-green-900/40 rounded-lg">
                         <BadgeCheck className="size-5 text-green-400" />
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">
+                        <p className="text-xs font-medium text-[#FEF5DE99] uppercase tracking-wider">
                           Account Status
                         </p>
                         <p className="text-sm font-semibold text-green-400">
@@ -255,8 +255,8 @@ export default function CustomerProfilePage() {
               {/* Profile Form */}
               <Card className="shadow-sm backdrop-blur-sm">
                 <CardHeader>
-                  <CardTitle>Profile Information</CardTitle>
-                  <CardDescription>
+                  <CardTitle className="text-[#FEF5DE]">Profile Information</CardTitle>
+                  <CardDescription className="text-[#FEF5DE99]">
                     Update your personal details.
                   </CardDescription>
                 </CardHeader>
@@ -320,7 +320,7 @@ export default function CustomerProfilePage() {
                         <Button
                           type="submit"
                           disabled={loading}
-                          className="px-8 bg-blue-600 hover:bg-blue-700 text-white cursor-pointer active:scale-95 transition-all"
+                          className="px-8 bg-[#EAEA4C] hover:bg-[#e0e050] text-[#12100A] cursor-pointer active:scale-95 transition-all"
                         >
                           {loading ? "Saving..." : "Save Changes"}
                         </Button>
@@ -335,11 +335,11 @@ export default function CustomerProfilePage() {
           <TabsContent value="password">
             <Card className="shadow-sm backdrop-blur-sm">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle className="flex items-center gap-2 text-[#FEF5DE]">
                   <Lock className="size-5 text-amber-500" />
                   Change Password
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-[#FEF5DE99]">
                   Ensure your account is using a long, random password to stay
                   secure.
                 </CardDescription>
@@ -479,16 +479,16 @@ export default function CustomerProfilePage() {
             <div>
               {ordersLoading ? (
                 <LoadingSpinner />
-              ) : orders.length === 0 ? (
+              ) : orders?.length === 0 ? (
                 <p className="text-[#FEF5DE99] text-center text-xl">You have no orders yet.</p>
               ) : (
                 <div className="grid gap-4">
-                  {orders.map((order) => (
+                  {orders?.map((order) => (
                     <Card key={order.id} className="p-4 backdrop-blur-sm">
                       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                         <div className="flex-1">
-                          <h3 className="text-lg font-semibold">Order {order.orderNumber}</h3>
-                          <p className="text-sm text-muted-foreground">{new Date(order.createdAt).toLocaleString()}</p>
+                          <p className="text-base font-semibold text-[#FEF5DE]">{order.orderNumber}</p>
+                          <p className="text-sm text-[#FEF5DE99]">{new Date(order.createdAt).toLocaleString()}</p>
                           <div className="mt-3 flex flex-wrap items-center gap-4">
                             <div className="flex items-center gap-2">
                               <span className="text-xs text-[#FEF5DE99]">Payment</span>
@@ -523,11 +523,11 @@ export default function CustomerProfilePage() {
                       </div>
 
                       <div className="mt-4 border-t pt-4">
-                        <h4 className="font-medium mb-3">Items</h4>
+                        <p className="font-medium mb-3 text-[#FEF5DE]">Items</p>
                         <ul className="space-y-3">
                           {order.items.map((item) => (
                             <li key={item.id} className="flex items-center gap-4">
-                              <div className="h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border">
+                              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border">
                                 <img
                                   src={getProductImageUrl(item.product.thumbnail || (item.product.images && item.product.images[0])) || "/images/product-img.png"}
                                   alt={item.product.name}
