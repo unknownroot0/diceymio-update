@@ -69,7 +69,7 @@ export function LoginForm() {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="md:w-[500px] sm:w-[450px] w-full bg-card sm:p-8 p-5 mx-6 flex flex-col gap-5 border sm:rounded-2xl rounded-xl shadow-lg shadow-blue-500/5"
+        className="md:w-125 sm:w-112.5 w-full bg-card sm:p-8 p-5 mx-6 flex flex-col gap-5 border sm:rounded-2xl rounded-xl shadow-lg shadow-blue-500/5"
       >
         <div className="space-y-1 mb-6">
           <h3 className="text-xl font-semibold text-center">
