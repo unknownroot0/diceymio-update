@@ -52,7 +52,8 @@ export function LoginForm() {
       }
 
       toast.success("Login successful!");
-      router.push("/dashboard");
+      // Redirect admin users to dashboard, customers to their profile
+      router.push(response.user.role === "ADMIN" ? "/dashboard" : "/profile");
     } catch (err: any) {
       toast.error(
         err.response?.data?.error ||
