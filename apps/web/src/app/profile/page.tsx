@@ -153,253 +153,196 @@ export default function CustomerProfilePage() {
   if (authLoading || (!user && !authLoading)) return <LoadingSpinner />;
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 pb-10">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight text-slate-800 dark:text-slate-100 font-sans">
-          Account
-        </h1>
-        <p className="text-slate-500 dark:text-slate-400">
-          Manage your account and view your orders.
-        </p>
-      </div>
+    <section className="relative overflow-hidden flex py-16 lg:py-24 px-6">
+      {/* Background Image */}
+      <div
+        className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: "url('/images/common-section-bg.png')" }}
+      />
 
-      <Tabs defaultValue="profile" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 lg:w-100 mb-8">
-          <TabsTrigger value="profile" className="flex items-center gap-2">
-            <User className="size-4" />
-            Profile
-          </TabsTrigger>
-          <TabsTrigger value="password" className="flex items-center gap-2">
-            <Lock className="size-4" />
-            Password
-          </TabsTrigger>
-        </TabsList>
+      <div className="z-10 max-w-7xl mx-auto space-y-6 pb-10 w-full">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-3xl font-bold tracking-tight text-[#FEF5DE] font-sans">
+            Hello {user?.firstName},
+          </h1>
+          <p className="text-[#FEF5DE99]">
+            Manage your account and view your orders.
+          </p>
+        </div>
 
-        <TabsContent value="profile" className="space-y-6">
-          <div className="grid gap-6">
-            {/* Account Overview */}
-            <Card className="border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-              <CardHeader className="bg-slate-50/50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Shield className="size-5 text-blue-500" />
-                  Account Overview
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-6">
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="flex items-center gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                    <div className="p-2 bg-blue-100 dark:bg-blue-900/40 rounded-lg">
-                      <Mail className="size-5 text-blue-600 dark:text-blue-400" />
+        <Tabs defaultValue="profile" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 lg:w-100 mb-8">
+            <TabsTrigger value="profile" className="flex items-center gap-2">
+              <User className="size-4" />
+              Profile
+            </TabsTrigger>
+            <TabsTrigger value="password" className="flex items-center gap-2">
+              <Lock className="size-4" />
+              Password
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="profile" className="space-y-6">
+            <div className="grid gap-6">
+              {/* Account Overview */}
+              <Card className="border-slate-800 shadow-sm overflow-hidden backdrop-blur-sm">
+                <CardHeader className="bg-slate-900/50 border-b border-slate-800">
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <Shield className="size-5 text-blue-500" />
+                    Account Overview
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-6">
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div className="flex items-center gap-3 p-4 rounded-xl bg-slate-900 border border-slate-800">
+                      <div className="p-2 bg-blue-900/40 rounded-lg">
+                        <Mail className="size-5 text-blue-400" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">
+                          Email Address
+                        </p>
+                        <p className="text-sm font-semibold text-slate-100">
+                          {user?.email}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                        Email Address
-                      </p>
-                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        {user?.email}
-                      </p>
+                    <div className="flex items-center gap-3 p-4 rounded-xl bg-slate-900 border border-slate-800">
+                      <div className="p-2 bg-green-900/40 rounded-lg">
+                        <BadgeCheck className="size-5 text-green-400" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">
+                          Account Status
+                        </p>
+                        <p className="text-sm font-semibold text-green-400">
+                          {user?.isActive ? "Active" : "Inactive"}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                    <div className="p-2 bg-green-100 dark:bg-green-900/40 rounded-lg">
-                      <BadgeCheck className="size-5 text-green-600 dark:text-green-400" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                        Account Status
-                      </p>
-                      <p className="text-sm font-semibold text-green-600 dark:text-green-400">
-                        {user?.isActive ? "Active" : "Inactive"}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
 
-            {/* Profile Form */}
-            <Card className="border-slate-200 dark:border-slate-800 shadow-sm">
+              {/* Profile Form */}
+              <Card className="border-slate-800 shadow-sm backdrop-blur-sm">
+                <CardHeader>
+                  <CardTitle>Profile Information</CardTitle>
+                  <CardDescription>
+                    Update your personal details.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Form {...profileForm}>
+                    <form
+                      onSubmit={profileForm.handleSubmit(onProfileSubmit)}
+                      className="space-y-6"
+                    >
+                      <div className="grid sm:grid-cols-2 gap-4">
+                        <FormField
+                          control={profileForm.control}
+                          name="firstName"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>First Name</FormLabel>
+                              <FormControl>
+                                <Input placeholder="John" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={profileForm.control}
+                          name="lastName"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Last Name</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Doe" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <FormField
+                        control={profileForm.control}
+                        name="phone"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Phone Number</FormLabel>
+                            <FormControl>
+                              <div className="relative">
+                                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
+                                <Input
+                                  placeholder="+8801500000000"
+                                  className="pl-10"
+                                  {...field}
+                                />
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <div className="flex justify-end">
+                        <Button
+                          type="submit"
+                          disabled={loading}
+                          className="px-8 bg-blue-600 hover:bg-blue-700 text-white cursor-pointer active:scale-95 transition-all"
+                        >
+                          {loading ? "Saving..." : "Save Changes"}
+                        </Button>
+                      </div>
+                    </form>
+                  </Form>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="password">
+            <Card className="border-slate-800 shadow-sm backdrop-blur-sm">
               <CardHeader>
-                <CardTitle>Profile Information</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                  <Lock className="size-5 text-amber-500" />
+                  Change Password
+                </CardTitle>
                 <CardDescription>
-                  Update your personal details.
+                  Ensure your account is using a long, random password to stay
+                  secure.
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Form {...profileForm}>
+                <Form {...passwordForm}>
                   <form
-                    onSubmit={profileForm.handleSubmit(onProfileSubmit)}
+                    onSubmit={passwordForm.handleSubmit(onPasswordSubmit)}
                     className="space-y-6"
                   >
-                    <div className="grid sm:grid-cols-2 gap-4">
-                      <FormField
-                        control={profileForm.control}
-                        name="firstName"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>First Name</FormLabel>
-                            <FormControl>
-                              <Input placeholder="John" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={profileForm.control}
-                        name="lastName"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Last Name</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Doe" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-
-                    <FormField
-                      control={profileForm.control}
-                      name="phone"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Phone Number</FormLabel>
-                          <FormControl>
-                            <div className="relative">
-                              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
-                              <Input
-                                placeholder="+8801500000000"
-                                className="pl-10"
-                                {...field}
-                              />
-                            </div>
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <div className="flex justify-end">
-                      <Button
-                        type="submit"
-                        disabled={loading}
-                        className="px-8 bg-blue-600 hover:bg-blue-700 text-white cursor-pointer active:scale-95 transition-all"
-                      >
-                        {loading ? "Saving..." : "Save Changes"}
-                      </Button>
-                    </div>
-                  </form>
-                </Form>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-
-        <TabsContent value="password">
-          <Card className="border-slate-200 dark:border-slate-800 shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Lock className="size-5 text-amber-500" />
-                Change Password
-              </CardTitle>
-              <CardDescription>
-                Ensure your account is using a long, random password to stay
-                secure.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Form {...passwordForm}>
-                <form
-                  onSubmit={passwordForm.handleSubmit(onPasswordSubmit)}
-                  className="space-y-6"
-                >
-                  <FormField
-                    control={passwordForm.control}
-                    name="currentPassword"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Current Password</FormLabel>
-                        <FormControl>
-                          <div className="relative">
-                            <Input
-                              type={showCurrentPassword ? "text" : "password"}
-                              placeholder="••••••••"
-                              {...field}
-                            />
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setShowCurrentPassword(!showCurrentPassword)
-                              }
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                            >
-                              {showCurrentPassword ? (
-                                <Eye className="size-4" />
-                              ) : (
-                                <EyeOff className="size-4" />
-                              )}
-                            </button>
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <div className="grid sm:grid-cols-2 gap-4">
                     <FormField
                       control={passwordForm.control}
-                      name="newPassword"
+                      name="currentPassword"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>New Password</FormLabel>
+                          <FormLabel>Current Password</FormLabel>
                           <FormControl>
                             <div className="relative">
                               <Input
-                                type={showNewPassword ? "text" : "password"}
-                                placeholder="••••••••"
-                                {...field}
-                              />
-                              <button
-                                type="button"
-                                onClick={() => setShowNewPassword(!showNewPassword)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                              >
-                                {showNewPassword ? (
-                                  <Eye className="size-4" />
-                                ) : (
-                                  <EyeOff className="size-4" />
-                                )}
-                              </button>
-                            </div>
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={passwordForm.control}
-                      name="confirmPassword"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Confirm New Password</FormLabel>
-                          <FormControl>
-                            <div className="relative">
-                              <Input
-                                type={showConfirmPassword ? "text" : "password"}
+                                type={showCurrentPassword ? "text" : "password"}
                                 placeholder="••••••••"
                                 {...field}
                               />
                               <button
                                 type="button"
                                 onClick={() =>
-                                  setShowConfirmPassword(!showConfirmPassword)
+                                  setShowCurrentPassword(!showCurrentPassword)
                                 }
                                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                               >
-                                {showConfirmPassword ? (
+                                {showCurrentPassword ? (
                                   <Eye className="size-4" />
                                 ) : (
                                   <EyeOff className="size-4" />
@@ -411,83 +354,148 @@ export default function CustomerProfilePage() {
                         </FormItem>
                       )}
                     />
-                  </div>
 
-                  <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 flex items-start gap-3">
-                    <AlertCircle className="size-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                    <div className="text-sm text-amber-800 dark:text-amber-300">
-                      <p className="font-semibold mb-1">Password Requirements</p>
-                      <ul className="list-disc list-inside space-y-1 text-amber-700 dark:text-amber-400 text-xs">
-                        <li>At least 8 characters long</li>
-                        <li>Contains uppercase and lowercase letters</li>
-                        <li>Contains at least one number</li>
-                      </ul>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <FormField
+                        control={passwordForm.control}
+                        name="newPassword"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>New Password</FormLabel>
+                            <FormControl>
+                              <div className="relative">
+                                <Input
+                                  type={showNewPassword ? "text" : "password"}
+                                  placeholder="••••••••"
+                                  {...field}
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => setShowNewPassword(!showNewPassword)}
+                                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                                >
+                                  {showNewPassword ? (
+                                    <Eye className="size-4" />
+                                  ) : (
+                                    <EyeOff className="size-4" />
+                                  )}
+                                </button>
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={passwordForm.control}
+                        name="confirmPassword"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Confirm New Password</FormLabel>
+                            <FormControl>
+                              <div className="relative">
+                                <Input
+                                  type={showConfirmPassword ? "text" : "password"}
+                                  placeholder="••••••••"
+                                  {...field}
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setShowConfirmPassword(!showConfirmPassword)
+                                  }
+                                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                                >
+                                  {showConfirmPassword ? (
+                                    <Eye className="size-4" />
+                                  ) : (
+                                    <EyeOff className="size-4" />
+                                  )}
+                                </button>
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <div className="bg-amber-950/20 border border-amber-800 rounded-lg p-4 flex items-start gap-3">
+                      <AlertCircle className="size-5 text-amber-400 shrink-0 mt-0.5" />
+                      <div className="text-sm text-amber-300">
+                        <p className="font-semibold mb-1">Password Requirements</p>
+                        <ul className="list-disc list-inside space-y-1 text-amber-400 text-xs">
+                          <li>At least 8 characters long</li>
+                          <li>Contains uppercase and lowercase letters</li>
+                          <li>Contains at least one number</li>
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end">
+                      <Button
+                        type="submit"
+                        disabled={loading}
+                        className="px-8 bg-amber-600 hover:bg-amber-700 text-white cursor-pointer active:scale-95 transition-all"
+                      >
+                        {loading ? "Changing..." : "Update Password"}
+                      </Button>
+                    </div>
+                  </form>
+                </Form>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+
+        {/* Orders Section */}
+        <section className="space-y-4">
+          <h2 className="text-2xl font-semibold text-[#FEF5DE]">Your Orders</h2>
+
+          {ordersLoading ? (
+            <LoadingSpinner />
+          ) : orders.length === 0 ? (
+            <p className="text-[#FEF5DE99]">You have no orders yet.</p>
+          ) : (
+            <div className="space-y-4">
+              {orders.map((order) => (
+                <div key={order.id} className="border rounded-lg p-4">
+                  <div className="flex justify-between items-start mb-2">
+                    <div>
+                      <h3 className="font-semibold">Order {order.orderNumber}</h3>
+                      <p className="text-sm text-muted-foreground">{new Date(order.createdAt).toLocaleString()}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-bold">${Number(order.totalAmount).toFixed(2)}</p>
+                      <p className="text-sm">{order.status}</p>
                     </div>
                   </div>
-
-                  <div className="flex justify-end">
-                    <Button
-                      type="submit"
-                      disabled={loading}
-                      className="px-8 bg-amber-600 hover:bg-amber-700 text-white cursor-pointer active:scale-95 transition-all"
-                    >
-                      {loading ? "Changing..." : "Update Password"}
-                    </Button>
-                  </div>
-                </form>
-              </Form>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
-
-      {/* Orders Section */}
-      <section className="space-y-4">
-        <h2 className="text-2xl font-semibold">Your Orders</h2>
-
-        {ordersLoading ? (
-          <LoadingSpinner />
-        ) : orders.length === 0 ? (
-          <p className="text-muted-foreground">You have no orders yet.</p>
-        ) : (
-          <div className="space-y-4">
-            {orders.map((order) => (
-              <div key={order.id} className="border rounded-lg p-4">
-                <div className="flex justify-between items-start mb-2">
-                  <div>
-                    <h3 className="font-semibold">Order {order.orderNumber}</h3>
-                    <p className="text-sm text-muted-foreground">{new Date(order.createdAt).toLocaleString()}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-bold">${Number(order.totalAmount).toFixed(2)}</p>
-                    <p className="text-sm">{order.status}</p>
+                  <div className="border-t pt-2">
+                    <h4 className="font-medium mb-2">Items</h4>
+                    <ul className="space-y-2">
+                      {order.items.map((item) => (
+                        <li key={item.id} className="flex gap-4 items-center">
+                          <div className="h-14 w-14 overflow-hidden rounded border">
+                            <img
+                              src={getProductImageUrl(item.product.thumbnail || (item.product.images && item.product.images[0]) ) || "/images/product-img.png"}
+                              alt={item.product.name}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                          <div className="flex-1">
+                            <p className="font-medium">{item.product.name} x {item.quantity}</p>
+                            <p className="text-sm text-muted-foreground">Price: ${(item.price * item.quantity).toFixed(2)}</p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
-                <div className="border-t pt-2">
-                  <h4 className="font-medium mb-2">Items</h4>
-                  <ul className="space-y-2">
-                    {order.items.map((item) => (
-                      <li key={item.id} className="flex gap-4 items-center">
-                        <div className="h-14 w-14 overflow-hidden rounded border">
-                          <img
-                            src={getProductImageUrl(item.product.thumbnail || (item.product.images && item.product.images[0]) ) || "/images/product-img.png"}
-                            alt={item.product.name}
-                            className="h-full w-full object-cover"
-                          />
-                        </div>
-                        <div className="flex-1">
-                          <p className="font-medium">{item.product.name} x {item.quantity}</p>
-                          <p className="text-sm text-muted-foreground">Price: ${(item.price * item.quantity).toFixed(2)}</p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-    </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </section>
   );
 }
