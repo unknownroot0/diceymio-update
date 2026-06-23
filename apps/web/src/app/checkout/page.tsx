@@ -16,6 +16,11 @@ import { cartAPI } from "@/lib/services";
 import { toast } from "sonner";
 import { LoadingSpinner } from "@/components/admin/LoadingSpinner";
 import CheckoutService from "@/lib/checkoutService";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -255,7 +260,14 @@ export default function CheckoutPage() {
                     </div>
                     <span className="text-gray-300 text-sm flex items-center gap-2">
                       Sub-Area Dhaka
-                      <Info className="w-3 h-3 text-gray-500" />
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Info className="w-3 h-3 text-gray-500" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Narayanganj, Gazipur, Savar, Keraniganj, Nawabganj, Dohar, Dhamrai</p>
+                        </TooltipContent>
+                      </Tooltip>
                     </span>
                   </div>
                   <span className="text-gray-300 text-sm">Tk. 110</span>
