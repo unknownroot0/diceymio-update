@@ -174,6 +174,7 @@ export default function CheckoutPage() {
                     </div>
                     <Input
                       placeholder="Phone Number* (11 digits)"
+                      type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       required
