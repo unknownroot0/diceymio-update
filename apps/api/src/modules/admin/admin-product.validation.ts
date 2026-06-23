@@ -4,6 +4,7 @@ export const createProductSchema = z.object({
   name: z.string().min(1, "Product name is required"),
   description: z.string().optional(),
   price: z.number().positive("Price must be positive"),
+  discountPercentage: z.number().int().min(0).max(100).default(0), // Product-specific discount (Offer Type 3)
   stock: z.number().int().nonnegative().default(0),
   thumbnail: z.string().optional(),
   images: z.array(z.string()).optional(),

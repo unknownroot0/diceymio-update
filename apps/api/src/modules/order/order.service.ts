@@ -15,6 +15,8 @@ import {
 import { validateAndCalculateDiscount } from "../coupon/coupon.service";
 import { findOrCreateCheckoutUser } from "../auth/auth.service";
 import { env } from "../../utils/env";
+import { OFFER_CONFIG } from "../../config/offers";
+import { calculateOrderPricing } from "../../services/offer.service";
 
 const SHIPPING_COST_BY_ZONE: Record<CheckoutOrderInput["shippingZone"], number> = {
   inside: 70,
@@ -32,6 +34,7 @@ type CreateOrderOptions = {
   couponId?: string;
   discountAmount?: number;
   countCouponUsageNow?: boolean;
+  priceBreakdown?: any;
 };
 
 type SslcommerzInitInput = {
@@ -120,10 +123,18 @@ export const createOrder = async (
       throw new BadRequestError("Cart is empty");
     }
 
-    const itemsTotal = cart.items.reduce((total: number, item: any) => {
-      return total + Number(item.product.price) * item.quantity;
-    }, 0);
-    const totalAmount = Math.max(0, itemsTotal + shippingCharge - discountAmount);
+    // Calculate total amount using the centralized pricing service if available
+    // Otherwise fall back to legacy calculation
+    let totalAmount: number;
+    if (options.priceBreakdown) {
+      totalAmount = options.priceBreakdown.finalAmount;
+    } else {
+      // Legacy calculation (for direct order creation without checkout flow)
+      const itemsTotal = cart.items.reduce((total: number, item: any) => {
+        return total + Number(item.product.price) * item.quantity;
+      }, 0);
+      totalAmount = Math.max(0, itemsTotal + shippingCharge - discountAmount);
+    }
 
     for (const item of cart.items) {
       const updated = await tx.product.updateMany({
@@ -441,32 +452,49 @@ export const createCheckoutOrder = async (userId: string | undefined, input: Che
     await replaceUserCartItems(checkoutUser.id, input.items);
   }
 
-  const shippingCharge = SHIPPING_COST_BY_ZONE[input.shippingZone];
-  const couponCode = input.couponCode?.trim();
-  let couponId: string | undefined;
-  let discountAmount = 0;
-
-  if (couponCode) {
-    const cart = await prisma.cart.findUnique({
-      where: { userId: checkoutUser.id },
-      include: {
-        items: {
-          select: {
-            productId: true,
-            quantity: true,
-          },
+  // Get cart items with product details for pricing calculation
+  const cart = await prisma.cart.findUnique({
+    where: { userId: checkoutUser.id },
+    include: {
+      items: {
+        include: {
+          product: true,
         },
       },
-    });
+    },
+  });
 
-    if (!cart || cart.items.length === 0) {
-      throw new BadRequestError("Cart is empty");
-    }
+  if (!cart || cart.items.length === 0) {
+    throw new BadRequestError("Cart is empty");
+  }
 
+  // Calculate coupon discount if applicable
+  const couponCode = input.couponCode?.trim();
+  let couponId: string | undefined;
+  let couponDiscountResult = null;
+
+  if (couponCode) {
     const discount = await validateAndCalculateDiscount(couponCode, cart.items);
     couponId = discount.couponId;
-    discountAmount = discount.discountAmount;
+    couponDiscountResult = discount;
   }
+
+  // Use centralized pricing service to calculate all offers
+  const items = cart.items.map((item: any) => ({
+    productId: item.productId,
+    quantity: item.quantity,
+    product: {
+      id: item.product.id,
+      name: item.product.name,
+      price: item.product.price,
+      discountPercentage: item.product.discountPercentage,
+    },
+  }));
+
+  const priceBreakdown = await calculateOrderPricing(items, input.shippingZone, couponDiscountResult);
+
+  const shippingCharge = priceBreakdown.deliveryCharge;
+  const discountAmount = priceBreakdown.couponDiscount;
 
   const shippingAddressSnapshot = [
     `Name: ${input.fullName}`,
@@ -504,6 +532,7 @@ export const createCheckoutOrder = async (userId: string | undefined, input: Che
         couponId,
         discountAmount,
         countCouponUsageNow: input.paymentMethod === "cod",
+        priceBreakdown,
       }
     );
   } catch (error) {

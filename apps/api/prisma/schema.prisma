@@ -59,23 +59,24 @@ model Customer {
 // ==================== Product Management ====================
 
 model Product {
-  id          String   @id @default(cuid())
-  name        String
-  description String?
-  price       Decimal  @db.Decimal(10, 2)
-  thumbnail   String?  // Primary thumbnail shown in product cards
-  images      String[] // Gallery images
-  stock       Int      @default(0)
-  category    String?
-  players     String?
-  playTime    String?
-  sku         String?  @unique
-  cardMaterial String?
-  shippingInfo String?
-  howToPlayUrl String?
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id               String   @id @default(cuid())
+  name             String
+  description      String?
+  price            Decimal  @db.Decimal(10, 2)
+  discountPercentage Int    @default(0) // Product-specific discount percentage (Offer Type 3)
+  thumbnail        String?  // Primary thumbnail shown in product cards
+  images           String[] // Gallery images
+  stock            Int      @default(0)
+  category         String?
+  players          String?
+  playTime         String?
+  sku              String?  @unique
+  cardMaterial     String?
+  shippingInfo     String?
+  howToPlayUrl     String?
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   // Relations
   cartItems   CartItem[]

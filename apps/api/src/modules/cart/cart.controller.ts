@@ -9,10 +9,45 @@ import {
   updateCartItem,
   removeFromCart,
 } from "./cart.service";
+import { calculateOrderPricing } from "../../services/offer.service";
+import { validateAndCalculateDiscount } from "../coupon/coupon.service";
 
 export const getCartController = asyncHandler(async (req: AuthRequest, res) => {
   const cart = await getCart(req.user!.userId);
-  sendSuccess(res, 200, cart, "Cart retrieved successfully");
+  
+  // Calculate pricing with all offers applied
+  const items = cart.items.map((item: any) => ({
+    productId: item.productId,
+    quantity: item.quantity,
+    product: {
+      id: item.product.id,
+      name: item.product.name,
+      price: item.product.price,
+      discountPercentage: item.product.discountPercentage,
+    },
+  }));
+  
+  // Default shipping zone for cart preview (can be overridden by query param)
+  const shippingZone = (req.query.shippingZone as "inside" | "sub" | "outside") || "inside";
+  
+  // Check for coupon in query params for preview
+  let couponDiscount = null;
+  const couponCode = req.query.couponCode as string | undefined;
+  if (couponCode) {
+    try {
+      couponDiscount = await validateAndCalculateDiscount(couponCode, cart.items);
+    } catch (e) {
+      // Coupon invalid, ignore for cart preview
+      couponDiscount = null;
+    }
+  }
+  
+  const priceBreakdown = await calculateOrderPricing(items, shippingZone, couponDiscount);
+  
+  sendSuccess(res, 200, {
+    ...cart,
+    priceBreakdown,
+  }, "Cart retrieved successfully");
 });
 
 export const addToCartController = asyncHandler(async (req: AuthRequest, res) => {

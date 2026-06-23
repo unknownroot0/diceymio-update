@@ -22,6 +22,7 @@ export const createProduct = async (input: CreateProductInput) => {
       name: input.name,
       description: input.description,
       price: input.price,
+      discountPercentage: input.discountPercentage ?? 0,
       stock: input.stock,
       thumbnail: input.thumbnail,
       images: input.images || [],
