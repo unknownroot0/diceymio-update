@@ -1,40 +1,43 @@
+```
+# Compiled and build artifacts
+*.pyc
+__pycache__/
+*.o
+*.obj
+*.so
+*.dll
+*.exe
+*.class
+*.out
+
 # Dependencies
-node_modules
-/.pnp
-.pnp.js
-yarn.lock
-package-lock.json
-
-# Testing
-/coverage
-
-# Production
-/dist
-**/dist
-/build
-.next
-out
-
-# Misc
-.DS_Store
-*.pem
+vendor/
+node_modules/
 .env
 .env.local
-.env.*.local
-*.log
+.env.*
 
-# IDE
-.vscode
-.idea
+# Logs and temp files
+*.log
+*.tmp
 *.swp
 *.swo
-*~
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
 
-# Turbo
-.turbo
+# Editors
+.vscode/
+.idea/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Coverage reports
+coverage/
+htmlcov/
+.coverage
+
+# Build directories
+dist/
+build/
+target/
+```
